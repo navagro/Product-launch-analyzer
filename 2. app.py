@@ -410,7 +410,7 @@ with tab_ai:
                     """
                     response = None
                     last_err = None
-                    for model_name in ["gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.0-flash"]:
+                    for model_name in ["gemini-3.8-flash", "gemini-3.8-pro"]:
                         try:
                             response = client.models.generate_content(
                                 model=model_name,
