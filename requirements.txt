@@ -4,3 +4,4 @@ numpy
 numpy-financial
 google-genai>=1.0.0
 openpyxl
+plotly
