@@ -2,5 +2,5 @@ streamlit
 pandas
 numpy
 numpy-financial
-google-genai
+google-genai>=1.0.0
 openpyxl
