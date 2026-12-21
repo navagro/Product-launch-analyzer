@@ -46,15 +46,14 @@ DEFAULT_COUNTRIES = [
 COLUMNS = [
     "Entry Wave", "Region", "Country / Territory", "Regulatory Authority",
     "Dossier Requirement", "Total Crop Area (Ha)", "Target Share",
-    "Top Competitor Share", "Real Market Growth", "FOB Price ($/L)",
+    "Top Competitor Share", "Real Market Growth", "CIF Export Price ($/L)",
     "Reg & Trial CapEx ($)", "Payment Profile", "DSO (Days)", "DIO (Days)", "DPO (Days)"
 ]
 
 # ==============================================================================
-# DEFAULT DETAILED CAPEX APPROVAL & COUNTRY MARKET DATA (FROM CAPEX FORM + GLP SHEET)
+# DEFAULT DETAILED CAPEX APPROVAL & COUNTRY MARKET DATA
 # ==============================================================================
 DEFAULT_CAPEX_MARKET = [
-    # Country, Wave, Dist Margin %, Curr Dist Price ($/L), Price Year, Curr Mkt Vol (000' L), Entry Year, Proj Dist Price ($/L), Proj Mkt Vol (000' L), Top Brand Share %, Navagro Price Y1 ($/L), Navagro Vol Y1 (000' L), WACC %
     ["Guyana", "Wave 1", 20.0, 52.0, 2026, 203.5, 2028, 52.5, 220.0, 15.0, 42.0, 1.42, 12.0],
     ["Suriname", "Wave 1", 20.0, 52.0, 2026, 71.5, 2028, 52.5, 76.0, 15.0, 42.0, 0.50, 12.0],
     ["Dominican Republic", "Wave 1", 22.0, 56.0, 2026, 198.0, 2028, 56.5, 214.0, 18.0, 44.0, 1.39, 13.0],
@@ -82,7 +81,6 @@ CAPEX_MARKET_COLS = [
 ]
 
 DEFAULT_CAPEX_COSTS = [
-    # Country, Patent Search ($), GLP / Data Gen Alloc ($), Field Trials ($), Data Comp. ($), Govt Reg & Legalization ($), Other Local Costs ($)
     ["Guyana", 500, 1000, 4500, 0, 2700, 2500],
     ["Suriname", 0, 500, 0, 0, 2400, 2000],
     ["Dominican Republic", 500, 1000, 0, 0, 3500, 3500],
@@ -123,7 +121,9 @@ with st.sidebar:
     product_name = st.text_input("Molecule / Product", "Florpyrauxifen-Benzyl 2.13% + Cyhalofop-Butyl 10.64% EC")
     gpm_lead = st.text_input("GPM Project Owner", "Navagro Global Product Management")
     
-    st.header("2. Formulation & Cost Inputs")
+    st.header("2. Pricing, Formulation & Cost Inputs")
+    cif_export_price = st.number_input("CIF Export Price / Selling Price ($ / Liter)", value=32.0, step=0.5)
+    override_country_price = st.checkbox("Apply Global CIF Export Price to All Countries", value=False, help="Check to override individual country prices with the global CIF Export Price above.")
     cif_cogs = st.number_input("CIF COGS ($ / Liter)", value=19.0, step=0.5)
     dose_rate = st.number_input("Dose Rate (Liters / Ha)", value=1.1, step=0.1)
     ai1_gl = st.number_input("AI-1 Active Content (g/L)", value=25.0, step=1.0)
@@ -141,8 +141,8 @@ with st.sidebar:
 
     st.header("4. Stress-Test Sliders")
     share_mult = st.slider("Market Share Multiplier (1.0x = Base)", 0.5, 2.5, 1.0, 0.25)
-    price_shock = st.slider("FOB Selling Price Shock (%)", -25, 25, 0) / 100
-    cogs_shock = st.slider("CIF COGS Shock (%)", -25, 25, 0) / 100
+    price_shock = st.slider("CIF Selling Price Sensitivity (%)", -25, 25, 0) / 100
+    cogs_shock = st.slider("CIF COGS Sensitivity (%)", -25, 25, 0) / 100
 
     st.header("5. Upload Custom Excel")
     uploaded_file = st.file_uploader("Upload Country Table (.xlsx)", type=["xlsx"])
@@ -174,7 +174,10 @@ def run_financial_model(df_input):
         share = float(r["Target Share"]) * share_mult
         comp_share = float(r.get("Top Competitor Share", 0.15))
         real_growth = float(r.get("Real Market Growth", 0.04))
-        price = float(r["FOB Price ($/L)"]) * (1 + price_shock)
+        
+        base_price = cif_export_price if override_country_price else float(r["CIF Export Price ($/L)"])
+        price = base_price * (1 + price_shock)
+        
         capex = float(r["Reg & Trial CapEx ($)"])
         dso, dio, dpo = float(r["DSO (Days)"]), float(r["DIO (Days)"]), float(r["DPO (Days)"])
 
@@ -246,6 +249,7 @@ def run_financial_model(df_input):
             "Country": r["Country / Territory"],
             "Payment Profile": r["Payment Profile"],
             "CCC (Days)": ccc,
+            "CIF Export Price ($/L)": round(price, 2),
             "Target Share (%)": round(share * 100, 2),
             "Rel. Market Share (%)": round(rel_mkt_share_pct, 1),
             "Real Growth (%)": round(real_growth * 100, 1),
@@ -257,6 +261,7 @@ def run_financial_model(df_input):
             "Break-Even Vol (L)": round(be_vol, 0) if not np.isnan(be_vol) else 0,
             "Break-Even Period (Yrs)": be_period_yrs if be_period_yrs is not None else "> 3.0",
             "Payback Period (Yrs)": c_payback if c_payback is not None else "> 3.0",
+            "Payback_Num": c_payback if c_payback is not None else 999.0,
             "Y1 Net CF ($)": round(yr_cfs[1], 0),
             "Y2 Net CF ($)": round(yr_cfs[2], 0),
             "Y3 Net CF ($)": round(yr_cfs[3], 0),
@@ -279,11 +284,11 @@ port_payback = compute_payback(portfolio_cfs)
 total_capex = -portfolio_cfs[0]
 total_mkt_size = res_df["Total Mkt Size ($)"].sum()
 total_steady_rev = res_df["Steady Rev ($)"].sum()
-avg_fob_price = (total_steady_rev / res_df["Steady Vol (L)"].sum()) if res_df["Steady Vol (L)"].sum() > 0 else 0
+avg_export_price = (total_steady_rev / res_df["Steady Vol (L)"].sum()) if res_df["Steady Vol (L)"].sum() > 0 else 0
 eff_cogs_val = cif_cogs * (1 + cogs_shock)
-port_contrib_per_l = avg_fob_price * (1 - sga_pct) - eff_cogs_val
+port_contrib_per_l = avg_export_price * (1 - sga_pct) - eff_cogs_val
 port_be_vol = (total_capex / port_contrib_per_l) if port_contrib_per_l > 0 else 0
-port_be_rev = port_be_vol * avg_fob_price
+port_be_rev = port_be_vol * avg_export_price
 
 weighted_rel_share = (res_df["Rel. Market Share (%)"] * res_df["Steady Rev ($)"]).sum() / total_steady_rev if total_steady_rev > 0 else 0
 weighted_real_growth = (res_df["Real Growth (%)"] * res_df["Total Mkt Size ($)"]).sum() / total_mkt_size if total_mkt_size > 0 else 0
@@ -293,7 +298,6 @@ total_3yr_rev = res_df["Steady Rev ($)"].sum() * (y1_ramp + y2_ramp + y3_ramp)
 port_net_margin = ((total_3yr_ebitda - total_3yr_fin_cost) / total_3yr_rev * 100) if total_3yr_rev > 0 else 0
 port_ebitda_margin = (total_3yr_ebitda / total_3yr_rev * 100) if total_3yr_rev > 0 else 0
 
-# --- 6 TABS INCLUDING NEW DETAILED CAPEX APPROVAL & COUNTRY COST BREAKDOWN ---
 tab_dash, tab_capex, tab_data, tab_sens, tab_glp, tab_ai = st.tabs([
     "📋 1. Executive Summary Dashboard",
     "🏗️ 2. Detailed Country CapEx & Market Entry",
@@ -318,10 +322,10 @@ with tab_dash:
     m5.metric("Relative Market Share %", f"{weighted_rel_share:.1f}%", help="Our Market Share / Largest Competitor Share")
     m6.metric("Real Market Growth %", f"{weighted_real_growth:.1f}%", help="Weighted annual served market volume growth")
     m7.metric("Net Margin % (After NWC Int.)", f"{port_net_margin:.1f}%", delta=f"EBITDA: {port_ebitda_margin:.1f}%")
-    m8.metric("Total Served Market Size", f"${total_mkt_size:,.0f}", delta=f"Steady Rev: ${total_steady_rev:,.0f}")
+    m8.metric("Avg. CIF Export Price", f"${avg_export_price:.2f} / L", delta=f"Steady Rev: ${total_steady_rev:,.0f}")
 
     st.divider()
-    col_left, col_right = st.columns([1.1, 1.2])
+    col_left, col_right = st.columns([1.05, 1.25])
 
     with col_left:
         st.subheader("GPM CapEx & Commercial Summary Card")
@@ -329,7 +333,8 @@ with tab_dash:
             ["Product / Molecule", product_name],
             ["Total Investment (GLP + Reg. CapEx)", f"${total_capex:,.0f}"],
             ["Peak Working Capital (Y3 Ending NWC)", f"${res_df['Y3 End NWC ($)'].sum():,.0f}"],
-            ["Avg. Selling Price (FOB $/L)", f"${avg_fob_price:.2f} / L"],
+            ["Avg. CIF Export Selling Price ($/L)", f"${avg_export_price:.2f} / L"],
+            ["CIF COGS ($/L)", f"${eff_cogs_val:.2f} / L"],
             ["Steady-State Annual Volume", f"{res_df['Steady Vol (L)'].sum():,.0f} L"],
             ["Break-Even Volume & Revenue", f"{port_be_vol:,.0f} L (${port_be_rev:,.0f})"],
             ["Payback Period (from Year 0)", f"{port_payback} Years" if port_payback else "> 3.0 Years"],
@@ -351,18 +356,35 @@ with tab_dash:
         })
         st.bar_chart(cf_chart_df.set_index("Period")[["Net Free Cash Flow ($)", "Cumulative Cash Flow ($)"]])
 
-        st.subheader("Top 5 Markets by NPV ($)")
-        top5 = res_df.sort_values(by="Country NPV ($)", ascending=False).head(5)[
-            ["Country", "Entry Wave", "Country NPV ($)", "Country IRR (%)", "Payback Period (Yrs)", "Rel. Market Share (%)"]
+        st.subheader("🏆 Top 5 Markets by NPV ($)")
+        top5_npv = res_df.sort_values(by="Country NPV ($)", ascending=False).head(5)[
+            ["Country", "Entry Wave", "Country NPV ($)", "Country IRR (%)", "Payback Period (Yrs)"]
         ]
-        st.dataframe(top5, width="stretch", hide_index=True)
+        st.dataframe(top5_npv, width="stretch", hide_index=True)
+
+    st.divider()
+    # --- NEW RANKING TABLES: SHORTEST PAYBACK & LOWEST INVESTMENT COST ---
+    rank_c1, rank_c2 = st.columns(2)
+    with rank_c1:
+        st.subheader("⚡ Top 5 Markets with Shortest Payback")
+        top5_pb = res_df.sort_values(by=["Payback_Num", "Country IRR (%)"], ascending=[True, False]).head(5)[
+            ["Country", "Entry Wave", "Payback Period (Yrs)", "Break-Even Period (Yrs)", "Country IRR (%)", "Payment Profile"]
+        ]
+        st.dataframe(top5_pb, width="stretch", hide_index=True)
+
+    with rank_c2:
+        st.subheader("💰 Top 5 Markets with Lowest Investment Cost")
+        top5_low_capex = res_df.sort_values(by=["Reg CapEx ($)", "Country NPV ($)"], ascending=[True, False]).head(5)[
+            ["Country", "Entry Wave", "Reg CapEx ($)", "Country NPV ($)", "Country IRR (%)", "Payback Period (Yrs)"]
+        ]
+        st.dataframe(top5_low_capex, width="stretch", hide_index=True)
 
 # ==============================================================================
-# TAB 2: DETAILED COUNTRY CAPEX & MARKET ENTRY ANALYSIS (NEW TABLE)
+# TAB 2: DETAILED COUNTRY CAPEX & MARKET ENTRY ANALYSIS
 # ==============================================================================
 with tab_capex:
     st.subheader("Part A: Country Market Entry, Distributor Pricing & 1st-Year Navagro Assumptions")
-    st.caption("Edit any cell below (Distributor Margin %, Current/Projected Prices & Volumes in 000' Kg/Ltr, Navagro 1st-Year Price/Volume, and Country WACC %).")
+    st.caption("Edit Distributor Margin %, Current/Projected Prices & Volumes in 000' Kg/Ltr, Navagro 1st-Year Price/Volume, and Country WACC %.")
     
     edited_capex_mkt = st.data_editor(st.session_state.capex_mkt_df, num_rows="dynamic", width="stretch", height=320)
     if not edited_capex_mkt.equals(st.session_state.capex_mkt_df):
@@ -378,7 +400,6 @@ with tab_capex:
         st.session_state.capex_cost_df = edited_capex_cost
         st.rerun()
 
-    # Merge Part A & Part B to compute full GPM CapEx Output Table
     cost_calc = edited_capex_cost.copy()
     cost_cols_numeric = [
         "Patent Search ($)", "GLP / Data Gen ($)", "Field Trials ($)",
@@ -398,23 +419,23 @@ with tab_capex:
         proj_dist_p = float(row["Projected Market Price @ Dist. ($/L)"])
         proj_vol_k = float(row["Projected Market Vol (000' Kg/Ltr)"])
         comp_share_pct = float(row["Top Competitor Share (%)"])
-        nav_p1 = float(row["Navagro Price 1st Yr ($/L)"])
+        
+        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr ($/L)"])
+        nav_p1 = base_nav_p1 * (1 + price_shock)
+        
         nav_vol1_k = float(row["Navagro Vol 1st Yr (000' Kg/Ltr)"])
         c_wacc = float(row["WACC (%)"]) / 100.0
         tot_capex_c = float(row["Total Country CapEx ($)"])
 
-        # Derived Market & Pricing Metrics
         implied_grower_p = curr_dist_p / (1 - dist_margin) if dist_margin < 1 else curr_dist_p
         curr_mkt_val_k = curr_dist_p * curr_vol_k
         proj_mkt_val_k = proj_dist_p * proj_vol_k
         
-        # Navagro 1st Year Market Share % & Relative Market Share %
         nav_mkt_share_1st_yr = (nav_vol1_k / proj_vol_k * 100) if proj_vol_k > 0 else 0.0
         nav_rel_share_1st_yr = (nav_mkt_share_1st_yr / comp_share_pct * 100) if comp_share_pct > 0 else 0.0
         nav_rev_1st_yr_k = nav_p1 * nav_vol1_k
         nav_gm_1st_yr_pct = ((nav_p1 - eff_cogs_capex) / nav_p1 * 100) if nav_p1 > 0 else 0.0
 
-        # 3-Year Country CapEx NPV & IRR (assuming Y2 = 2x Y1, Y3 = 2.85x Y1 ramp matching 35%/70%/100%)
         vol_y1 = nav_vol1_k * 1000.0
         vol_y2 = vol_y1 * (y2_ramp / y1_ramp) if y1_ramp > 0 else vol_y1 * 2.0
         vol_y3 = vol_y1 * (y3_ramp / y1_ramp) if y1_ramp > 0 else vol_y1 * 2.85
@@ -435,6 +456,7 @@ with tab_capex:
             "Implied Grower Price ($/L)": round(implied_grower_p, 2),
             "Curr. Mkt Value (000' $)": round(curr_mkt_val_k, 1),
             "Proj. Mkt Value (000' $)": round(proj_mkt_val_k, 1),
+            "Navagro 1st Yr Price ($/L)": round(nav_p1, 2),
             "Navagro 1st Yr Rev (000' $)": round(nav_rev_1st_yr_k, 1),
             "Navagro 1st Yr Share (%)": round(nav_mkt_share_1st_yr, 2),
             "Navagro Rel. Market Share % (1st Yr)": round(nav_rel_share_1st_yr, 1),
@@ -481,13 +503,14 @@ with tab_data:
         st.rerun()
 
     st.subheader("Country-Wise Profitability, IRR, Payback, Break-Even & NWC Schedule")
-    st.dataframe(res_df, width="stretch")
+    display_res_df = res_df.drop(columns=["Payback_Num"])
+    st.dataframe(display_res_df, width="stretch")
 
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         summary_card.to_excel(writer, sheet_name="Executive_Summary", index=False)
         edited_df.to_excel(writer, sheet_name="Country_Inputs", index=False)
-        res_df.to_excel(writer, sheet_name="Country_Outputs", index=False)
+        display_res_df.to_excel(writer, sheet_name="Country_Outputs", index=False)
         capex_summary_df.to_excel(writer, sheet_name="CapEx_Details", index=False)
     st.download_button(
         label="📥 Download Complete GPM Model & Dashboard (.xlsx)",
@@ -535,7 +558,7 @@ with tab_sens:
             sim_cfs = [sim_cf0, 0.0, 0.0, 0.0]
             for _, r in st.session_state.country_df.iterrows():
                 vol = float(r["Total Crop Area (Ha)"]) * sh * dose_rate
-                pr = float(r["FOB Price ($/L)"])
+                pr = cif_export_price if override_country_price else float(r["CIF Export Price ($/L)"])
                 rg = float(r.get("Real Market Growth", 0.04))
                 dso, dio, dpo = float(r["DSO (Days)"]), float(r["DIO (Days)"]), float(r["DPO (Days)"])
                 p_nwc = 0.0
@@ -593,14 +616,17 @@ with tab_ai:
                     prompt = f"""
                     Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro.
                     Analyze this product launch ({product_name}):
-                    - Executive Metrics: NPV ${port_npv:,.0f}, IRR {port_irr*100:.1f}%, Payback {port_payback} Yrs, Break-Even Vol {port_be_vol:,.0f} L, Relative Market Share {weighted_rel_share:.1f}%, Real Market Growth {weighted_real_growth:.1f}%, Net Margin {port_net_margin:.1f}%.
+                    - Executive Metrics: NPV ${port_npv:,.0f}, IRR {port_irr*100:.1f}%, Payback {port_payback} Yrs, Break-Even Vol {port_be_vol:,.0f} L, Avg CIF Export Price ${avg_export_price:.2f}/L, Relative Market Share {weighted_rel_share:.1f}%, Real Market Growth {weighted_real_growth:.1f}%, Net Margin {port_net_margin:.1f}%.
                     - Wave Summary: {wave_summary.to_dict(orient='records')}
+                    - Fastest Payback Markets: {top5_pb.to_dict(orient='records')}
+                    - Lowest Investment Cost Markets: {top5_low_capex.to_dict(orient='records')}
                     - Detailed Country CapEx & 1st Year Entry Analysis: {capex_summary_df.to_dict(orient='records')}
 
                     Provide a sharp executive memo covering:
-                    1. **GPM Portfolio & Distributor Pricing Assessment:** Evaluate our Distributor Margin assumptions, Projected Market Value, and Navagro 1st-Year Relative Market Share across countries—where is our pricing leaving margin on the table vs. where do we need target costing?
-                    2. **Country CapEx, Payback & Credit Traps:** Flag countries where Payback exceeds 3.0 years or where heavy field trial CapEx + 120–180 day DSO erodes IRR, and recommend specific credit/bridging fixes.
-                    3. **Final Go / No-Go & Approval Recommendation:** Clear sign-off guidance for Sales & Marketing, CFO, R&D, and GPM.
+                    1. **Quick-Win Markets (Shortest Payback & Lowest CapEx):** Highlight how fast-payback and low-CapEx bridged markets can be launched first to generate early cash flow.
+                    2. **GPM Portfolio & CIF Export Pricing Assessment:** Evaluate our CIF Export Price vs. Distributor Margin assumptions and Navagro 1st-Year Relative Market Share across countries.
+                    3. **Country CapEx, Payback & Credit Traps:** Flag countries where Payback exceeds 3.0 years or where heavy field trial CapEx + 120–180 day DSO erodes IRR, and recommend specific credit/bridging fixes.
+                    4. **Final Go / No-Go & Approval Recommendation:** Clear sign-off guidance for Sales & Marketing, CFO, R&D, and GPM.
                     """
                     response = None
                     last_err = None
