@@ -5,34 +5,37 @@ import numpy as np
 import numpy_financial as npf
 from google import genai
 
-st.set_page_config(page_title="Global Product Launch & GPM Analyzer", layout="wide")
-st.title("🌾 Global Product Launch: GPM Executive Dashboard & AI Analyzer")
-st.caption("Global Product Management (GPM) Decision Tool | NPV, IRR, Payback, Break-Even, Relative Market Share & NWC Modeling")
+st.set_page_config(page_title="Navagro Global Product Launch & CapEx Analyzer", layout="wide")
+st.title("🌾 Navagro Global Product Launch: GPM Executive & CapEx Analyzer")
+st.caption("Global Product Management (GPM) Decision Tool | Commercial Cash Flows, Country CapEx Approval & Gemini AI Strategy")
 
+# ==============================================================================
+# DEFAULT COMMERCIAL & CREDIT DATA (28 COUNTRIES / TERRITORIES)
+# ==============================================================================
 DEFAULT_COUNTRIES = [
-    ["Wave 1", "Caribbean & Guianas", "Guyana", "PTCCB", "Formulated GLP + CFS", 185000, 0.02, 0.15, 0.04, 42.0, 18000, "Miller / Trade Credit (90d)", 90, 60, 30],
-    ["Wave 1", "Caribbean & Guianas", "Suriname", "Min. Agric. (LVV)", "Formulated GLP + CFS", 65000, 0.02, 0.15, 0.03, 42.0, 15000, "Miller / Trade Credit (90d)", 90, 60, 30],
-    ["Wave 1", "Caribbean & Guianas", "Dominican Republic", "Min. Agricultura", "Formulated GLP + CFS", 180000, 0.02, 0.18, 0.04, 44.0, 25000, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 1", "Caribbean & Guianas", "Trinidad, Jamaica & Belize", "National PCBs", "Formulated GLP + CFS", 35000, 0.02, 0.20, 0.02, 40.0, 18000, "Standard Trade (60d)", 60, 60, 30],
-    ["Wave 1", "West Africa (ECOWAS)", "Nigeria", "NAFDAC", "Formulated GLP + CFS", 4500000, 0.02, 0.12, 0.07, 28.0, 30000, "Advance / Confirmed LC (0d)", 0, 75, 30],
-    ["Wave 1", "West Africa (ECOWAS)", "Ghana", "EPA Ghana", "Formulated GLP + CFS", 350000, 0.02, 0.14, 0.06, 28.0, 22000, "Sight LC / Short Credit (30d)", 30, 60, 30],
-    ["Wave 1", "West Africa (ECOWAS)", "Sahelian States (CSP)", "CSP Committee", "Formulated GLP + CFS", 3650000, 0.02, 0.12, 0.06, 27.5, 45000, "Sight LC / Short Credit (30d)", 30, 75, 30],
-    ["Wave 1", "East & Southern Africa", "Tanzania", "TPHPA", "Formulated GLP + CFS", 1100000, 0.02, 0.15, 0.06, 28.0, 25000, "Sight LC / Short Credit (30d)", 30, 60, 30],
-    ["Wave 1", "East & Southern Africa", "Madagascar", "Min. Agric.", "Formulated GLP + CFS", 1500000, 0.02, 0.16, 0.05, 27.5, 22000, "Advance / Sight LC (0d)", 0, 75, 30],
-    ["Wave 1", "East & Southern Africa", "Uganda & Mozambique", "National Authorities", "Formulated GLP + CFS", 300000, 0.02, 0.15, 0.05, 28.0, 20000, "Sight LC / Short Credit (30d)", 30, 60, 30],
-    ["Wave 1", "Middle East & Central Asia", "Iraq", "Min. of Agriculture", "Formulated GLP + CFS", 90000, 0.02, 0.22, 0.03, 36.0, 25000, "Tender LC / Advance (0d)", 0, 60, 30],
-    ["Wave 1", "Middle East & Central Asia", "Uzbekistan & Kazakhstan", "State Chem. Comm.", "Formulated GLP + CFS", 110000, 0.02, 0.20, 0.04, 35.0, 28000, "Advance / Sight LC (15d)", 15, 60, 30],
+    ["Wave 1", "Caribbean & Guianas", "Guyana", "PTCCB", "Formulated GLP + CFS", 185000, 0.02, 0.15, 0.04, 42.0, 9700, "Miller / Trade Credit (90d)", 90, 60, 30],
+    ["Wave 1", "Caribbean & Guianas", "Suriname", "Min. Agric. (LVV)", "Formulated GLP + CFS", 65000, 0.02, 0.15, 0.03, 42.0, 4400, "Miller / Trade Credit (90d)", 90, 60, 30],
+    ["Wave 1", "Caribbean & Guianas", "Dominican Republic", "Min. Agricultura", "Formulated GLP + CFS", 180000, 0.02, 0.18, 0.04, 44.0, 7000, "LATAM Crop Credit (120d)", 120, 60, 30],
+    ["Wave 1", "Caribbean & Guianas", "Trinidad, Jamaica & Belize", "National PCBs", "Formulated GLP + CFS", 35000, 0.02, 0.20, 0.02, 40.0, 4000, "Standard Trade (60d)", 60, 60, 30],
+    ["Wave 1", "West Africa (ECOWAS)", "Nigeria", "NAFDAC", "Formulated GLP + CFS", 4500000, 0.02, 0.12, 0.07, 28.0, 20500, "Advance / Confirmed LC (0d)", 0, 75, 30],
+    ["Wave 1", "West Africa (ECOWAS)", "Ghana", "EPA Ghana", "Formulated GLP + CFS", 350000, 0.02, 0.14, 0.06, 28.0, 10200, "Sight LC / Short Credit (30d)", 30, 60, 30],
+    ["Wave 1", "West Africa (ECOWAS)", "Sahelian States (CSP)", "CSP Committee", "Formulated GLP + CFS", 3650000, 0.02, 0.12, 0.06, 27.5, 25300, "Sight LC / Short Credit (30d)", 30, 75, 30],
+    ["Wave 1", "East & Southern Africa", "Tanzania", "TPHPA", "Formulated GLP + CFS", 1100000, 0.02, 0.15, 0.06, 28.0, 17500, "Sight LC / Short Credit (30d)", 30, 60, 30],
+    ["Wave 1", "East & Southern Africa", "Madagascar", "Min. Agric.", "Formulated GLP + CFS", 1500000, 0.02, 0.16, 0.05, 27.5, 10500, "Advance / Sight LC (0d)", 0, 75, 30],
+    ["Wave 1", "East & Southern Africa", "Uganda & Mozambique", "National Authorities", "Formulated GLP + CFS", 300000, 0.02, 0.15, 0.05, 28.0, 5200, "Sight LC / Short Credit (30d)", 30, 60, 30],
+    ["Wave 1", "Middle East & Central Asia", "Iraq", "Min. of Agriculture", "Formulated GLP + CFS", 90000, 0.02, 0.22, 0.03, 36.0, 12800, "Tender LC / Advance (0d)", 0, 60, 30],
+    ["Wave 1", "Middle East & Central Asia", "Uzbekistan & Kazakhstan", "State Chem. Comm.", "Formulated GLP + CFS", 110000, 0.02, 0.20, 0.04, 35.0, 13500, "Advance / Sight LC (15d)", 15, 60, 30],
     ["Wave 1", "Middle East & Central Asia", "Egypt", "APC", "Formulated GLP + CFS", 450000, 0.02, 0.18, 0.04, 34.0, 30000, "LC 60 Days", 60, 60, 30],
-    ["Wave 1B", "Central America", "Panama", "MIDA", "Formulated GLP + TC COA", 85000, 0.02, 0.20, 0.03, 42.0, 22000, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 1B", "Central America", "Nicaragua", "IPSA", "Formulated + Basic TC", 95000, 0.02, 0.18, 0.04, 41.0, 20000, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 1B", "Central America", "Honduras & El Salvador", "SENASA / MAG", "Formulated + Basic TC", 40000, 0.02, 0.18, 0.04, 41.0, 22000, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 1B", "Southeast Asia (Frontier)", "Myanmar", "PPD", "Formulated GLP + CFS", 7000000, 0.02, 0.14, 0.05, 26.0, 25000, "Border TT / Advance (0d)", 0, 60, 30],
-    ["Wave 1B", "Southeast Asia (Frontier)", "Cambodia", "MAFF", "Formulated GLP + CFS", 3400000, 0.02, 0.15, 0.06, 26.5, 25000, "Short Trade Credit (30d)", 30, 60, 30],
-    ["Wave 1B", "Southeast Asia (Frontier)", "Laos", "DOA", "Formulated GLP + CFS", 800000, 0.02, 0.15, 0.05, 26.5, 18000, "Short Trade Credit (30d)", 30, 60, 30],
-    ["Wave 2", "Andean + Venezuela", "Colombia", "ICA / ANLA / INS", "Mandatory 2x TC 5-Batch", 627000, 0.02, 0.22, 0.04, 45.0, 65000, "LATAM Crop Credit (150d)", 150, 75, 30],
-    ["Wave 2", "Andean + Venezuela", "Peru", "SENASA / DIGESA", "Mandatory 2x TC 5-Batch", 438000, 0.02, 0.20, 0.04, 45.0, 60000, "LATAM Crop Credit (150d)", 150, 75, 30],
-    ["Wave 2", "Andean + Venezuela", "Ecuador", "AGROCALIDAD", "Mandatory 2x TC 5-Batch", 350000, 0.02, 0.18, 0.04, 44.0, 55000, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 2", "Andean + Venezuela", "Venezuela", "INSAI", "Mandatory TC 5-Batch", 135000, 0.02, 0.16, 0.03, 44.0, 35000, "USD / USDT Advance (0d)", 0, 60, 30],
+    ["Wave 1B", "Central America", "Panama", "MIDA", "Formulated GLP + TC COA", 85000, 0.02, 0.20, 0.03, 42.0, 7200, "LATAM Crop Credit (120d)", 120, 60, 30],
+    ["Wave 1B", "Central America", "Nicaragua", "IPSA", "Formulated + Basic TC", 95000, 0.02, 0.18, 0.04, 41.0, 10400, "LATAM Crop Credit (120d)", 120, 60, 30],
+    ["Wave 1B", "Central America", "Honduras & El Salvador", "SENASA / MAG", "Formulated + Basic TC", 40000, 0.02, 0.18, 0.04, 41.0, 6300, "LATAM Crop Credit (120d)", 120, 60, 30],
+    ["Wave 1B", "Southeast Asia (Frontier)", "Myanmar", "PPD", "Formulated GLP + CFS", 7000000, 0.02, 0.14, 0.05, 26.0, 4400, "Border TT / Advance (0d)", 0, 60, 30],
+    ["Wave 1B", "Southeast Asia (Frontier)", "Cambodia", "MAFF", "Formulated GLP + CFS", 3400000, 0.02, 0.15, 0.06, 26.5, 9600, "Short Trade Credit (30d)", 30, 60, 30],
+    ["Wave 1B", "Southeast Asia (Frontier)", "Laos", "DOA", "Formulated GLP + CFS", 800000, 0.02, 0.15, 0.05, 26.5, 4400, "Short Trade Credit (30d)", 30, 60, 30],
+    ["Wave 2", "Andean + Venezuela", "Colombia", "ICA / ANLA / INS", "Mandatory 2x TC 5-Batch", 627000, 0.02, 0.22, 0.04, 45.0, 18800, "LATAM Crop Credit (150d)", 150, 75, 30],
+    ["Wave 2", "Andean + Venezuela", "Peru", "SENASA / DIGESA", "Mandatory 2x TC 5-Batch", 438000, 0.02, 0.20, 0.04, 45.0, 17800, "LATAM Crop Credit (150d)", 150, 75, 30],
+    ["Wave 2", "Andean + Venezuela", "Ecuador", "AGROCALIDAD", "Mandatory 2x TC 5-Batch", 350000, 0.02, 0.18, 0.04, 44.0, 8650, "LATAM Crop Credit (120d)", 120, 60, 30],
+    ["Wave 2", "Andean + Venezuela", "Venezuela", "INSAI", "Mandatory TC 5-Batch", 135000, 0.02, 0.16, 0.03, 44.0, 8650, "USD / USDT Advance (0d)", 0, 60, 30],
     ["Wave 3", "Tier-2 Giants (Hold)", "Brazil", "MAPA / IBAMA / ANVISA", "Full Tier-2 TC + Local Tox", 1600000, 0.02, 0.25, 0.05, 32.0, 250000, "Safra Crop Credit (180d)", 180, 90, 30],
     ["Wave 3", "Tier-2 Giants (Hold)", "Vietnam", "PPD", "Full Tier-2 TC + IP Hold", 7100000, 0.02, 0.16, 0.04, 29.0, 90000, "Distributor Credit (60d)", 60, 60, 30],
     ["Wave 3", "Tier-2 Giants (Hold)", "Indonesia", "Kementan", "Full Tier-2 TC + IP Hold", 10200000, 0.02, 0.18, 0.04, 30.0, 95000, "Distributor Credit (60d)", 60, 60, 30],
@@ -45,6 +48,62 @@ COLUMNS = [
     "Dossier Requirement", "Total Crop Area (Ha)", "Target Share",
     "Top Competitor Share", "Real Market Growth", "FOB Price ($/L)",
     "Reg & Trial CapEx ($)", "Payment Profile", "DSO (Days)", "DIO (Days)", "DPO (Days)"
+]
+
+# ==============================================================================
+# DEFAULT DETAILED CAPEX APPROVAL & COUNTRY MARKET DATA (FROM CAPEX FORM + GLP SHEET)
+# ==============================================================================
+DEFAULT_CAPEX_MARKET = [
+    # Country, Wave, Dist Margin %, Curr Dist Price ($/L), Price Year, Curr Mkt Vol (000' L), Entry Year, Proj Dist Price ($/L), Proj Mkt Vol (000' L), Top Brand Share %, Navagro Price Y1 ($/L), Navagro Vol Y1 (000' L), WACC %
+    ["Guyana", "Wave 1", 20.0, 52.0, 2026, 203.5, 2028, 52.5, 220.0, 15.0, 42.0, 1.42, 12.0],
+    ["Suriname", "Wave 1", 20.0, 52.0, 2026, 71.5, 2028, 52.5, 76.0, 15.0, 42.0, 0.50, 12.0],
+    ["Dominican Republic", "Wave 1", 22.0, 56.0, 2026, 198.0, 2028, 56.5, 214.0, 18.0, 44.0, 1.39, 13.0],
+    ["Nigeria", "Wave 1", 18.0, 34.0, 2026, 4950.0, 2028, 34.5, 5667.0, 12.0, 28.0, 34.65, 16.0],
+    ["CSP Sahel (9 Countries)", "Wave 1", 18.0, 33.5, 2026, 4015.0, 2028, 34.0, 4511.0, 12.0, 27.5, 28.11, 15.0],
+    ["Tanzania", "Wave 1", 18.0, 34.0, 2026, 1210.0, 2028, 34.5, 1359.0, 15.0, 28.0, 8.47, 15.0],
+    ["Madagascar", "Wave 1", 18.0, 33.5, 2026, 1650.0, 2028, 34.0, 1819.0, 16.0, 27.5, 11.55, 15.0],
+    ["Nicaragua", "Wave 1B", 20.0, 51.0, 2026, 104.5, 2028, 51.5, 113.0, 18.0, 41.0, 0.73, 13.5],
+    ["Honduras & El Salvador", "Wave 1B", 20.0, 51.0, 2026, 44.0, 2028, 51.5, 47.6, 18.0, 41.0, 0.31, 13.5],
+    ["Myanmar", "Wave 1B", 15.0, 30.5, 2026, 7700.0, 2028, 31.0, 8489.0, 14.0, 26.0, 53.90, 15.0],
+    ["Cambodia", "Wave 1B", 15.0, 31.0, 2026, 3740.0, 2028, 31.5, 4202.0, 15.0, 26.5, 26.18, 14.0],
+    ["Colombia", "Wave 2", 22.0, 62.0, 2026, 689.7, 2030, 58.0, 806.9, 22.0, 45.0, 4.83, 12.5],
+    ["Peru", "Wave 2", 22.0, 62.0, 2026, 481.8, 2030, 58.0, 563.6, 20.0, 45.0, 3.37, 12.5],
+    ["Ecuador", "Wave 2", 20.0, 58.0, 2026, 385.0, 2030, 55.0, 450.4, 18.0, 44.0, 2.70, 13.0],
+    ["Venezuela", "Wave 2", 20.0, 56.0, 2026, 148.5, 2030, 55.0, 167.1, 16.0, 44.0, 1.04, 18.0],
+    ["Brazil", "Wave 3", 22.0, 45.0, 2026, 1760.0, 2030, 41.0, 2139.0, 25.0, 32.0, 12.32, 13.0],
+]
+
+CAPEX_MARKET_COLS = [
+    "Country", "Wave", "Distributor Margin (%)", "Current Market Price @ Dist. ($/L)",
+    "Price Year", "Current Market Vol (000' Kg/Ltr)", "Navagro Entry Year",
+    "Projected Market Price @ Dist. ($/L)", "Projected Market Vol (000' Kg/Ltr)",
+    "Top Competitor Share (%)", "Navagro Price 1st Yr ($/L)",
+    "Navagro Vol 1st Yr (000' Kg/Ltr)", "WACC (%)"
+]
+
+DEFAULT_CAPEX_COSTS = [
+    # Country, Patent Search ($), GLP / Data Gen Alloc ($), Field Trials ($), Data Comp. ($), Govt Reg & Legalization ($), Other Local Costs ($)
+    ["Guyana", 500, 1000, 4500, 0, 2700, 2500],
+    ["Suriname", 0, 500, 0, 0, 2400, 2000],
+    ["Dominican Republic", 500, 1000, 0, 0, 3500, 3500],
+    ["Nigeria", 1000, 1500, 11000, 0, 5000, 4500],
+    ["CSP Sahel (9 Countries)", 1000, 1500, 13000, 0, 6300, 6000],
+    ["Tanzania", 500, 1000, 10000, 0, 4000, 3500],
+    ["Madagascar", 500, 1000, 4500, 0, 3000, 3000],
+    ["Nicaragua", 500, 1000, 3400, 0, 3500, 3500],
+    ["Honduras & El Salvador", 0, 500, 0, 0, 3300, 3000],
+    ["Myanmar", 500, 1000, 1900, 0, 1250, 1250],
+    ["Cambodia", 500, 1000, 4000, 0, 2800, 2800],
+    ["Colombia", 1500, 2000, 6000, 0, 6300, 6500],
+    ["Peru", 1500, 2000, 6000, 0, 5800, 6000],
+    ["Ecuador", 1000, 1000, 3000, 0, 2900, 2750],
+    ["Venezuela", 1000, 1000, 3000, 0, 2900, 2750],
+    ["Brazil", 5000, 15000, 120000, 25000, 55000, 30000],
+]
+
+CAPEX_COST_COLS = [
+    "Country", "Patent Search ($)", "GLP / Data Gen ($)", "Field Trials ($)",
+    "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs ($)"
 ]
 
 def compute_payback(cash_flows):
@@ -62,7 +121,7 @@ with st.sidebar:
     st.header("1. AI & Product Metadata")
     api_key = st.text_input("Gemini API Key (AQ... or AIza...)", type="password")
     product_name = st.text_input("Molecule / Product", "Florpyrauxifen-Benzyl 2.13% + Cyhalofop-Butyl 10.64% EC")
-    gpm_lead = st.text_input("GPM Project Owner", "Global Product Management")
+    gpm_lead = st.text_input("GPM Project Owner", "Navagro Global Product Management")
     
     st.header("2. Formulation & Cost Inputs")
     cif_cogs = st.number_input("CIF COGS ($ / Liter)", value=19.0, step=0.5)
@@ -73,7 +132,7 @@ with st.sidebar:
     glp_global_cost = st.number_input("Central OECD-GLP Package ($)", value=15000, step=1000)
 
     st.header("3. Capital, Tax & Ramp-Up")
-    wacc = st.slider("Discount Rate / WACC (%)", 5.0, 25.0, 12.0) / 100
+    wacc = st.slider("Global Default WACC (%)", 5.0, 25.0, 12.0) / 100
     wc_apr = st.slider("Working Capital Financing APR (%)", 2.0, 20.0, 9.0) / 100
     tax_rate = st.slider("Effective Corporate Tax (%)", 0.0, 35.0, 0.0) / 100
     y1_ramp = st.slider("Year 1 Ramp (% Steady State)", 10, 100, 35) / 100
@@ -99,6 +158,10 @@ else:
 
 if "country_df" not in st.session_state or uploaded_file is not None:
     st.session_state.country_df = raw_df.copy()
+if "capex_mkt_df" not in st.session_state:
+    st.session_state.capex_mkt_df = pd.DataFrame(DEFAULT_CAPEX_MARKET, columns=CAPEX_MARKET_COLS)
+if "capex_cost_df" not in st.session_state:
+    st.session_state.capex_cost_df = pd.DataFrame(DEFAULT_CAPEX_COSTS, columns=CAPEX_COST_COLS)
 
 def run_financial_model(df_input):
     eff_cogs = cif_cogs * (1 + cogs_shock)
@@ -230,14 +293,19 @@ total_3yr_rev = res_df["Steady Rev ($)"].sum() * (y1_ramp + y2_ramp + y3_ramp)
 port_net_margin = ((total_3yr_ebitda - total_3yr_fin_cost) / total_3yr_rev * 100) if total_3yr_rev > 0 else 0
 port_ebitda_margin = (total_3yr_ebitda / total_3yr_rev * 100) if total_3yr_rev > 0 else 0
 
-tab_dash, tab_data, tab_sens, tab_glp, tab_ai = st.tabs([
+# --- 6 TABS INCLUDING NEW DETAILED CAPEX APPROVAL & COUNTRY COST BREAKDOWN ---
+tab_dash, tab_capex, tab_data, tab_sens, tab_glp, tab_ai = st.tabs([
     "📋 1. Executive Summary Dashboard",
-    "🌍 2. Country-Wise Data & Cash Flows",
-    "🎚️ 3. Sensitivity & Wave Analysis",
-    "🧪 4. GLP Roadmap & GPM Gate",
-    "🤖 5. Gemini AI Risk & Strategy"
+    "🏗️ 2. Detailed Country CapEx & Market Entry",
+    "🌍 3. Global Commercial & NWC Model",
+    "🎚️ 4. Sensitivity & Wave Analysis",
+    "🧪 5. GLP Roadmap & GPM Gate",
+    "🤖 6. Gemini AI Risk & Strategy"
 ])
 
+# ==============================================================================
+# TAB 1: EXECUTIVE SUMMARY DASHBOARD
+# ==============================================================================
 with tab_dash:
     st.subheader(f"Executive Project Summary: {product_name}")
     m1, m2, m3, m4 = st.columns(4)
@@ -289,14 +357,130 @@ with tab_dash:
         ]
         st.dataframe(top5, width="stretch", hide_index=True)
 
+# ==============================================================================
+# TAB 2: DETAILED COUNTRY CAPEX & MARKET ENTRY ANALYSIS (NEW TABLE)
+# ==============================================================================
+with tab_capex:
+    st.subheader("Part A: Country Market Entry, Distributor Pricing & 1st-Year Navagro Assumptions")
+    st.caption("Edit any cell below (Distributor Margin %, Current/Projected Prices & Volumes in 000' Kg/Ltr, Navagro 1st-Year Price/Volume, and Country WACC %).")
+    
+    edited_capex_mkt = st.data_editor(st.session_state.capex_mkt_df, num_rows="dynamic", width="stretch", height=320)
+    if not edited_capex_mkt.equals(st.session_state.capex_mkt_df):
+        st.session_state.capex_mkt_df = edited_capex_mkt
+        st.rerun()
+
+    st.divider()
+    st.subheader("Part B: Itemized Reg & Trial CapEx Cost Schedule by Country ($)")
+    st.caption("Mirrors Section B & E of your CapEx Approval Form: Patent Search, GLP/Data Generation, Field Trials, Data Compensation & Registration Fees.")
+    
+    edited_capex_cost = st.data_editor(st.session_state.capex_cost_df, num_rows="dynamic", width="stretch", height=320)
+    if not edited_capex_cost.equals(st.session_state.capex_cost_df):
+        st.session_state.capex_cost_df = edited_capex_cost
+        st.rerun()
+
+    # Merge Part A & Part B to compute full GPM CapEx Output Table
+    cost_calc = edited_capex_cost.copy()
+    cost_cols_numeric = [
+        "Patent Search ($)", "GLP / Data Gen ($)", "Field Trials ($)",
+        "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs ($)"
+    ]
+    cost_calc["Total Country CapEx ($)"] = cost_calc[cost_cols_numeric].sum(axis=1)
+
+    capex_merged = pd.merge(edited_capex_mkt, cost_calc, on="Country", how="left").fillna(0)
+    
+    capex_out_rows = []
+    eff_cogs_capex = cif_cogs * (1 + cogs_shock)
+
+    for _, row in capex_merged.iterrows():
+        dist_margin = float(row["Distributor Margin (%)"]) / 100.0
+        curr_dist_p = float(row["Current Market Price @ Dist. ($/L)"])
+        curr_vol_k = float(row["Current Market Vol (000' Kg/Ltr)"])
+        proj_dist_p = float(row["Projected Market Price @ Dist. ($/L)"])
+        proj_vol_k = float(row["Projected Market Vol (000' Kg/Ltr)"])
+        comp_share_pct = float(row["Top Competitor Share (%)"])
+        nav_p1 = float(row["Navagro Price 1st Yr ($/L)"])
+        nav_vol1_k = float(row["Navagro Vol 1st Yr (000' Kg/Ltr)"])
+        c_wacc = float(row["WACC (%)"]) / 100.0
+        tot_capex_c = float(row["Total Country CapEx ($)"])
+
+        # Derived Market & Pricing Metrics
+        implied_grower_p = curr_dist_p / (1 - dist_margin) if dist_margin < 1 else curr_dist_p
+        curr_mkt_val_k = curr_dist_p * curr_vol_k
+        proj_mkt_val_k = proj_dist_p * proj_vol_k
+        
+        # Navagro 1st Year Market Share % & Relative Market Share %
+        nav_mkt_share_1st_yr = (nav_vol1_k / proj_vol_k * 100) if proj_vol_k > 0 else 0.0
+        nav_rel_share_1st_yr = (nav_mkt_share_1st_yr / comp_share_pct * 100) if comp_share_pct > 0 else 0.0
+        nav_rev_1st_yr_k = nav_p1 * nav_vol1_k
+        nav_gm_1st_yr_pct = ((nav_p1 - eff_cogs_capex) / nav_p1 * 100) if nav_p1 > 0 else 0.0
+
+        # 3-Year Country CapEx NPV & IRR (assuming Y2 = 2x Y1, Y3 = 2.85x Y1 ramp matching 35%/70%/100%)
+        vol_y1 = nav_vol1_k * 1000.0
+        vol_y2 = vol_y1 * (y2_ramp / y1_ramp) if y1_ramp > 0 else vol_y1 * 2.0
+        vol_y3 = vol_y1 * (y3_ramp / y1_ramp) if y1_ramp > 0 else vol_y1 * 2.85
+        
+        c_flows = [-tot_capex_c]
+        for vy in [vol_y1, vol_y2, vol_y3]:
+            ebitda_c = vy * (nav_p1 * (1 - sga_pct) - eff_cogs_capex)
+            c_flows.append(ebitda_c * (1 - tax_rate))
+
+        c_npv_val = npf.npv(c_wacc, c_flows)
+        c_irr_val = npf.irr(c_flows)
+        c_pb_val = compute_payback(c_flows)
+
+        capex_out_rows.append({
+            "Country": row["Country"],
+            "Wave": row["Wave"],
+            "Price Yr -> Entry Yr": f"{int(row['Price Year'])} -> {int(row['Navagro Entry Year'])}",
+            "Implied Grower Price ($/L)": round(implied_grower_p, 2),
+            "Curr. Mkt Value (000' $)": round(curr_mkt_val_k, 1),
+            "Proj. Mkt Value (000' $)": round(proj_mkt_val_k, 1),
+            "Navagro 1st Yr Rev (000' $)": round(nav_rev_1st_yr_k, 1),
+            "Navagro 1st Yr Share (%)": round(nav_mkt_share_1st_yr, 2),
+            "Navagro Rel. Market Share % (1st Yr)": round(nav_rel_share_1st_yr, 1),
+            "Navagro 1st Yr GM (%)": round(nav_gm_1st_yr_pct, 1),
+            "WACC (%)": round(c_wacc * 100, 1),
+            "Total Reg & Trial CapEx ($)": round(tot_capex_c, 0),
+            "Country NPV @ WACC ($)": round(c_npv_val, 0),
+            "Country IRR (%)": round(c_irr_val * 100, 1) if (c_irr_val is not None and not np.isnan(c_irr_val)) else 0.0,
+            "Payback (Yrs)": c_pb_val if c_pb_val else "> 3.0"
+        })
+
+    capex_summary_df = pd.DataFrame(capex_out_rows)
+
+    st.divider()
+    st.subheader("Part C: Calculated Country CapEx Approval & Market Valuation Output")
+    k_c1, k_c2, k_c3, k_c4 = st.columns(4)
+    k_c1.metric("Projected Addressable Market (000' $)", f"${capex_summary_df['Proj. Mkt Value (000\' $)'].sum():,.0f}K")
+    k_c2.metric("Navagro Year 1 Revenue (000' $)", f"${capex_summary_df['Navagro 1st Yr Rev (000\' $)'].sum():,.0f}K")
+    k_c3.metric("Total Country Reg & Trial CapEx", f"${capex_summary_df['Total Reg & Trial CapEx ($)'].sum():,.0f}")
+    k_c4.metric("Total CapEx Schedule NPV", f"${capex_summary_df['Country NPV @ WACC ($)'].sum():,.0f}")
+
+    st.dataframe(capex_summary_df, width="stretch", hide_index=True)
+
+    capex_buf = io.BytesIO()
+    with pd.ExcelWriter(capex_buf, engine="openpyxl") as writer:
+        edited_capex_mkt.to_excel(writer, sheet_name="Market_Pricing_Inputs", index=False)
+        edited_capex_cost.to_excel(writer, sheet_name="Reg_Trial_CapEx_Costs", index=False)
+        capex_summary_df.to_excel(writer, sheet_name="CapEx_Approval_Summary", index=False)
+    st.download_button(
+        label="📥 Download Detailed Country CapEx Sheet (.xlsx)",
+        data=capex_buf.getvalue(),
+        file_name="Navagro_Country_CapEx_Approval_Model.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+
+# ==============================================================================
+# TAB 3: GLOBAL COMMERCIAL & NWC MODEL
+# ==============================================================================
 with tab_data:
-    st.subheader("Editable Country Inputs (Double-Click Cells to Update Model Live)")
+    st.subheader("Editable Country Commercial & Working Capital Inputs")
     edited_df = st.data_editor(st.session_state.country_df, num_rows="dynamic", width="stretch", height=340)
     if not edited_df.equals(st.session_state.country_df):
         st.session_state.country_df = edited_df
         st.rerun()
 
-    st.subheader("Country-Wise Profitability, IRR, Payback, Break-Even & Market Share")
+    st.subheader("Country-Wise Profitability, IRR, Payback, Break-Even & NWC Schedule")
     st.dataframe(res_df, width="stretch")
 
     buffer = io.BytesIO()
@@ -304,6 +488,7 @@ with tab_data:
         summary_card.to_excel(writer, sheet_name="Executive_Summary", index=False)
         edited_df.to_excel(writer, sheet_name="Country_Inputs", index=False)
         res_df.to_excel(writer, sheet_name="Country_Outputs", index=False)
+        capex_summary_df.to_excel(writer, sheet_name="CapEx_Details", index=False)
     st.download_button(
         label="📥 Download Complete GPM Model & Dashboard (.xlsx)",
         data=buffer.getvalue(),
@@ -311,6 +496,9 @@ with tab_data:
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
 
+# ==============================================================================
+# TAB 4: SENSITIVITY & WAVE ROLLUP
+# ==============================================================================
 with tab_sens:
     st.subheader("1. Launch Wave Rollup (NPV, IRR, NWC & Net Cash Flow)")
     wave_rows = []
@@ -368,6 +556,9 @@ with tab_sens:
         sens_matrix.append(row_dict)
     st.table(pd.DataFrame(sens_matrix))
 
+# ==============================================================================
+# TAB 5: GLP ROADMAP & GPM STAGE-GATE SCORECARD
+# ==============================================================================
 with tab_glp:
     st.subheader("GPM Stage-Gate & CapEx Approval Check")
     g1, g2, g3, g4 = st.columns(4)
@@ -386,26 +577,29 @@ with tab_glp:
     ], columns=["Window", "Milestone", "Wave 1 / 1B Action", "Wave 2 (Andean) Action"])
     st.table(glp_data)
 
+# ==============================================================================
+# TAB 6: GEMINI AI EXECUTIVE STRATEGIST
+# ==============================================================================
 with tab_ai:
-    st.subheader("AI-Powered Commercial, Credit & Market Share Predictor")
+    st.subheader("AI-Powered Commercial, Credit & CapEx Approval Strategist")
     if st.button("🚀 Generate GPM Executive Briefing & Risk Prediction"):
         clean_key = api_key.strip().strip('"').strip("'")
         if not clean_key:
             st.warning("Please paste your Gemini API Key (starts with AQ. or AIza) in the left sidebar first.")
         else:
-            with st.spinner("Analyzing IRR, Payback, Relative Market Share, and Working Capital Traps..."):
+            with st.spinner("Analyzing IRR, Payback, Country CapEx, Relative Market Share & Working Capital Traps..."):
                 try:
                     client = genai.Client(api_key=clean_key)
                     prompt = f"""
-                    Act as a Global Agrochemical Commercial Finance & GPM Director.
+                    Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro.
                     Analyze this product launch ({product_name}):
                     - Executive Metrics: NPV ${port_npv:,.0f}, IRR {port_irr*100:.1f}%, Payback {port_payback} Yrs, Break-Even Vol {port_be_vol:,.0f} L, Relative Market Share {weighted_rel_share:.1f}%, Real Market Growth {weighted_real_growth:.1f}%, Net Margin {port_net_margin:.1f}%.
                     - Wave Summary: {wave_summary.to_dict(orient='records')}
-                    - Country Performance: {res_df[['Country', 'Entry Wave', 'Rel. Market Share (%)', 'Real Growth (%)', 'Break-Even Period (Yrs)', 'Payback Period (Yrs)', 'Country NPV ($)', 'Country IRR (%)']].to_dict(orient='records')}
+                    - Detailed Country CapEx & 1st Year Entry Analysis: {capex_summary_df.to_dict(orient='records')}
 
                     Provide a sharp executive memo covering:
-                    1. **GPM Portfolio & Market Share Assessment:** Evaluate our Relative Market Share ({weighted_rel_share:.1f}%) and Real Market Growth ({weighted_real_growth:.1f}%)—where can we push premium pricing vs. where must we defend volume?
-                    2. **Payback, Break-Even & Credit Traps:** Flag countries where Payback exceeds 3.0 years or where 120–180 day DSO erodes IRR, and recommend specific credit/pricing fixes.
+                    1. **GPM Portfolio & Distributor Pricing Assessment:** Evaluate our Distributor Margin assumptions, Projected Market Value, and Navagro 1st-Year Relative Market Share across countries—where is our pricing leaving margin on the table vs. where do we need target costing?
+                    2. **Country CapEx, Payback & Credit Traps:** Flag countries where Payback exceeds 3.0 years or where heavy field trial CapEx + 120–180 day DSO erodes IRR, and recommend specific credit/bridging fixes.
                     3. **Final Go / No-Go & Approval Recommendation:** Clear sign-off guidance for Sales & Marketing, CFO, R&D, and GPM.
                     """
                     response = None
