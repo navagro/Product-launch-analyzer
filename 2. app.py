@@ -75,6 +75,34 @@ st.markdown("""
         font-weight: 600;
         margin-bottom: 16px;
     }
+        div[data-baseweb="tab-list"] {
+        background: linear-gradient(90deg, #0D47A1 0%, #1565C0 100%) !important;
+        padding: 8px 12px !important;
+        border-radius: 10px !important;
+        gap: 8px !important;
+        box-shadow: 0 3px 10px rgba(13, 71, 161, 0.15) !important;
+    }
+    button[data-baseweb="tab"] {
+        background-color: transparent !important;
+        border-radius: 6px !important;
+        padding: 8px 14px !important;
+    }
+    button[data-baseweb="tab"] p,
+    button[data-baseweb="tab"] span,
+    button[data-baseweb="tab"] {
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+        font-size: 0.95rem !important;
+    }
+    button[data-baseweb="tab"]:hover {
+        background-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background-color: #1B5E20 !important;
+        border-bottom: 3px solid #A5D6A7 !important;
+        color: #FFFFFF !important;
+    }
+
 </style>
 """, unsafe_allow_html=True)
 
