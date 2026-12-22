@@ -692,7 +692,6 @@ with tab_glp:
         ["Phase 5 (Q3 2029 – Q1 2030)", "Patent Cliff Day-1 Launch", "Shift Wave 1 supply to direct China toll-formulation via site-addition", "Obtain Andean approvals; pre-position inventory for Day-1 patent expiry launch"]
     ], columns=["Window", "Milestone", "Wave 1 / 1B Action", "Wave 2 (Andean) Action"])
     st.table(glp_data)
-
 with tab_ai:
     with tab_ai:
     st.subheader("AI-Powered Commercial, Credit & CapEx Approval Strategist")
