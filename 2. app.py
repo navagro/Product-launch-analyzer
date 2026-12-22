@@ -759,8 +759,8 @@ with tab_sens:
 
     wave_summary = pd.DataFrame(wave_rows)
     st.dataframe(wave_summary, width="stretch", hide_index=True)
-    fig_bubble = px.scatter(
-        res_df, x=capex_col, y="Country NPV ($)", size="Steady Rev ($)",
+        fig_bubble = px.scatter(
+        res_df, x=capex_col, y=npv_col, size=rev_col,
         color="Entry Wave", hover_name="Country",
         color_discrete_sequence=["#1B5E20", "#0D47A1", "#2E7D32", "#1976D2"],
         title="Selected Country Portfolio Matrix: NPV ($) vs. Regulatory CapEx ($)"
