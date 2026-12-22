@@ -1,13 +1,65 @@
+import os
 import io
 import streamlit as st
 import pandas as pd
 import numpy as np
 import numpy_financial as npf
+import plotly.express as px
+import plotly.graph_objects as go
 from google import genai
 
 st.set_page_config(page_title="Navagro Global Product Launch & CapEx Analyzer", layout="wide")
-st.title("🌾 Navagro Global Product Launch: GPM Executive & CapEx Analyzer")
-st.caption("Global Product Management (GPM) Decision Tool | Commercial Cash Flows, Country CapEx Approval & Gemini AI Strategy")
+
+# --- CUSTOM CORPORATE CSS FOR BORDERED KPI CARDS & EXECUTIVE BANNERS ---
+st.markdown("""
+<style>
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #DCE4EC;
+        border-left: 5px solid #1B5E20;
+        padding: 14px 18px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .verdict-go {
+        background-color: #E8F5E9;
+        border-left: 6px solid #1B5E20;
+        color: #1B5E20;
+        padding: 14px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+    .verdict-review {
+        background-color: #FFF8E1;
+        border-left: 6px solid #F57F17;
+        color: #8D4004;
+        padding: 14px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# --- AUTO-DETECT COMPANY LOGO (logo.png / logo.jpg / Logo.png) ---
+logo_file = None
+for candidate in ["logo.png", "logo.jpg", "logo.jpeg", "Logo.png", "LOGO.png"]:
+    if os.path.exists(candidate):
+        logo_file = candidate
+        break
+
+if logo_file:
+    st.logo(logo_file)
+
+# --- CORPORATE HEADER WITH LOGO ---
+head_col1, head_col2 = st.columns([0.12, 0.88])
+with head_col1:
+    if logo_file:
+        st.image(logo_file, width=110)
+with head_col2:
+    st.title("Navagro Global Product Launch & CapEx Portal")
+    st.caption("Global Product Management (GPM) Executive Decision System | Commercial Cash Flows, Country CapEx & AI Strategy")
 
 # ==============================================================================
 # DEFAULT COMMERCIAL & CREDIT DATA (28 COUNTRIES / TERRITORIES)
@@ -50,9 +102,6 @@ COLUMNS = [
     "Reg & Trial CapEx ($)", "Payment Profile", "DSO (Days)", "DIO (Days)", "DPO (Days)"
 ]
 
-# ==============================================================================
-# DEFAULT DETAILED CAPEX APPROVAL & COUNTRY MARKET DATA
-# ==============================================================================
 DEFAULT_CAPEX_MARKET = [
     ["Guyana", "Wave 1", 20.0, 52.0, 2026, 203.5, 2028, 52.5, 220.0, 15.0, 42.0, 1.42, 12.0],
     ["Suriname", "Wave 1", 20.0, 52.0, 2026, 71.5, 2028, 52.5, 76.0, 15.0, 42.0, 0.50, 12.0],
@@ -115,37 +164,38 @@ def compute_payback(cash_flows):
             return float(year_idx)
     return None
 
+# --- CLEAN COLLAPSIBLE SIDEBAR ---
 with st.sidebar:
-    st.header("1. AI & Product Metadata")
-    api_key = st.text_input("Gemini API Key (AQ... or AIza...)", type="password")
-    product_name = st.text_input("Molecule / Product", "Florpyrauxifen-Benzyl 2.13% + Cyhalofop-Butyl 10.64% EC")
-    gpm_lead = st.text_input("GPM Project Owner", "Navagro Global Product Management")
+    with st.expander("🔑 1. AI & Product Metadata", expanded=True):
+        api_key = st.text_input("Gemini API Key (AQ... or AIza...)", type="password")
+        product_name = st.text_input("Molecule / Product", "Florpyrauxifen-Benzyl 2.13% + Cyhalofop-Butyl 10.64% EC")
+        gpm_lead = st.text_input("GPM Project Owner", "Navagro Global Product Management")
     
-    st.header("2. Pricing, Formulation & Cost Inputs")
-    cif_export_price = st.number_input("CIF Export Price / Selling Price ($ / Liter)", value=32.0, step=0.5)
-    override_country_price = st.checkbox("Apply Global CIF Export Price to All Countries", value=False, help="Check to override individual country prices with the global CIF Export Price above.")
-    cif_cogs = st.number_input("CIF COGS ($ / Liter)", value=19.0, step=0.5)
-    dose_rate = st.number_input("Dose Rate (Liters / Ha)", value=1.1, step=0.1)
-    ai1_gl = st.number_input("AI-1 Active Content (g/L)", value=25.0, step=1.0)
-    ai2_gl = st.number_input("AI-2 Active Content (g/L)", value=125.0, step=5.0)
-    sga_pct = st.slider("SG&A & Marketing (% Rev)", 0.0, 25.0, 8.0) / 100
-    glp_global_cost = st.number_input("Central OECD-GLP Package ($)", value=15000, step=1000)
+    with st.expander("💲 2. Pricing, Formulation & COGS", expanded=True):
+        cif_export_price = st.number_input("CIF Export Price / Selling Price ($/L)", value=32.0, step=0.5)
+        override_country_price = st.checkbox("Apply Global CIF Export Price to All Countries", value=False)
+        cif_cogs = st.number_input("CIF COGS ($ / Liter)", value=19.0, step=0.5)
+        dose_rate = st.number_input("Dose Rate (Liters / Ha)", value=1.1, step=0.1)
+        ai1_gl = st.number_input("AI-1 Active Content (g/L)", value=25.0, step=1.0)
+        ai2_gl = st.number_input("AI-2 Active Content (g/L)", value=125.0, step=5.0)
+        sga_pct = st.slider("SG&A & Marketing (% Rev)", 0.0, 25.0, 8.0) / 100
+        glp_global_cost = st.number_input("Central OECD-GLP Package ($)", value=15000, step=1000)
 
-    st.header("3. Capital, Tax & Ramp-Up")
-    wacc = st.slider("Global Default WACC (%)", 5.0, 25.0, 12.0) / 100
-    wc_apr = st.slider("Working Capital Financing APR (%)", 2.0, 20.0, 9.0) / 100
-    tax_rate = st.slider("Effective Corporate Tax (%)", 0.0, 35.0, 0.0) / 100
-    y1_ramp = st.slider("Year 1 Ramp (% Steady State)", 10, 100, 35) / 100
-    y2_ramp = st.slider("Year 2 Ramp (% Steady State)", 20, 100, 70) / 100
-    y3_ramp = st.slider("Year 3 Ramp (% Steady State)", 50, 150, 100) / 100
+    with st.expander("🏦 3. Capital, Tax & Ramp-Up", expanded=False):
+        wacc = st.slider("Global Default WACC (%)", 5.0, 25.0, 12.0) / 100
+        wc_apr = st.slider("Working Capital Financing APR (%)", 2.0, 20.0, 9.0) / 100
+        tax_rate = st.slider("Effective Corporate Tax (%)", 0.0, 35.0, 0.0) / 100
+        y1_ramp = st.slider("Year 1 Ramp (% Steady State)", 10, 100, 35) / 100
+        y2_ramp = st.slider("Year 2 Ramp (% Steady State)", 20, 100, 70) / 100
+        y3_ramp = st.slider("Year 3 Ramp (% Steady State)", 50, 150, 100) / 100
 
-    st.header("4. Stress-Test Sliders")
-    share_mult = st.slider("Market Share Multiplier (1.0x = Base)", 0.5, 2.5, 1.0, 0.25)
-    price_shock = st.slider("CIF Selling Price Sensitivity (%)", -25, 25, 0) / 100
-    cogs_shock = st.slider("CIF COGS Sensitivity (%)", -25, 25, 0) / 100
+    with st.expander("🎚️ 4. Live Stress-Test Sliders", expanded=False):
+        share_mult = st.slider("Market Share Multiplier (1.0x = Base)", 0.5, 2.5, 1.0, 0.25)
+        price_shock = st.slider("CIF Selling Price Sensitivity (%)", -25, 25, 0) / 100
+        cogs_shock = st.slider("CIF COGS Sensitivity (%)", -25, 25, 0) / 100
 
-    st.header("5. Upload Custom Excel")
-    uploaded_file = st.file_uploader("Upload Country Table (.xlsx)", type=["xlsx"])
+    with st.expander("📂 5. Upload Custom Excel", expanded=False):
+        uploaded_file = st.file_uploader("Upload Country Table (.xlsx)", type=["xlsx"])
 
 if uploaded_file is not None:
     try:
@@ -311,7 +361,12 @@ tab_dash, tab_capex, tab_data, tab_sens, tab_glp, tab_ai = st.tabs([
 # TAB 1: EXECUTIVE SUMMARY DASHBOARD
 # ==============================================================================
 with tab_dash:
-    st.subheader(f"Executive Project Summary: {product_name}")
+    is_go = port_npv > 0 and (port_payback or 99) <= 3.0
+    if is_go:
+        st.markdown(f'<div class="verdict-go">✅ GPM EXECUTIVE VERDICT: GO FOR LAUNCH — {product_name} delivers ${port_npv:,.0f} NPV ({port_irr*100:.1f}% IRR) with a {port_payback}-year payback (within 3.0-yr corporate hurdle).</div>', unsafe_allow_html=True)
+    else:
+        st.markdown(f'<div class="verdict-review">⚠️ GPM EXECUTIVE VERDICT: CONDITIONAL / REVIEW — {product_name} requires wave phasing or credit optimization to meet the 3.0-year payback hurdle.</div>', unsafe_allow_html=True)
+
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Project NPV (@ WACC)", f"${port_npv:,.0f}", delta="Value Accretive" if port_npv > 0 else "Negative NPV")
     m2.metric("Project IRR (%)", f"{port_irr*100:.1f}%" if not np.isnan(port_irr) else "N/A", delta=f"vs {wacc*100:.1f}% WACC")
@@ -325,7 +380,7 @@ with tab_dash:
     m8.metric("Avg. CIF Export Price", f"${avg_export_price:.2f} / L", delta=f"Steady Rev: ${total_steady_rev:,.0f}")
 
     st.divider()
-    col_left, col_right = st.columns([1.05, 1.25])
+    col_left, col_right = st.columns([1.0, 1.3])
 
     with col_left:
         st.subheader("GPM CapEx & Commercial Summary Card")
@@ -343,18 +398,25 @@ with tab_dash:
             ["Relative Market Share %", f"{weighted_rel_share:.1f}%"],
             ["Real Market Growth %", f"{weighted_real_growth:.1f}%"],
             ["Net Margin % (3-Yr Avg)", f"{port_net_margin:.1f}%"],
-            ["GPM Go / No-Go Recommendation", "✅ GO (Meets IRR & Payback)" if (port_npv > 0 and (port_payback or 99) <= 3.0) else "⚠️ CONDITIONAL / REVIEW"]
+            ["GPM Go / No-Go Recommendation", "✅ GO (Meets IRR & Payback)" if is_go else "⚠️ CONDITIONAL / REVIEW"]
         ], columns=["GPM Summary Parameter", "Project Value"])
-        st.table(summary_card)
+        st.dataframe(summary_card, width="stretch", hide_index=True)
 
     with col_right:
-        st.subheader("3-Year Consolidated Net Cash Flow ($)")
-        cf_chart_df = pd.DataFrame({
-            "Period": ["Year 0 (CapEx)", "Year 1", "Year 2", "Year 3"],
-            "Net Free Cash Flow ($)": portfolio_cfs,
-            "Cumulative Cash Flow ($)": np.cumsum(portfolio_cfs)
-        })
-        st.bar_chart(cf_chart_df.set_index("Period")[["Net Free Cash Flow ($)", "Cumulative Cash Flow ($)"]])
+        st.subheader("3-Year Consolidated Cash Flow & Cumulative Recovery")
+        periods = ["Year 0 (CapEx)", "Year 1", "Year 2", "Year 3"]
+        cum_cfs = np.cumsum(portfolio_cfs)
+        fig_cf = go.Figure()
+        fig_cf.add_trace(go.Bar(
+            x=periods, y=portfolio_cfs, name="Annual Net Free Cash Flow ($)",
+            marker_color=["#C62828" if v < 0 else "#2E7D32" for v in portfolio_cfs]
+        ))
+        fig_cf.add_trace(go.Scatter(
+            x=periods, y=cum_cfs, name="Cumulative Cash Flow ($)",
+            mode="lines+markers", line=dict(color="#0F172A", width=3)
+        ))
+        fig_cf.update_layout(height=300, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.12))
+        st.plotly_chart(fig_cf, width="stretch")
 
         st.subheader("🏆 Top 5 Markets by NPV ($)")
         top5_npv = res_df.sort_values(by="Country NPV ($)", ascending=False).head(5)[
@@ -363,7 +425,6 @@ with tab_dash:
         st.dataframe(top5_npv, width="stretch", hide_index=True)
 
     st.divider()
-    # --- NEW RANKING TABLES: SHORTEST PAYBACK & LOWEST INVESTMENT COST ---
     rank_c1, rank_c2 = st.columns(2)
     with rank_c1:
         st.subheader("⚡ Top 5 Markets with Shortest Payback")
@@ -384,8 +445,6 @@ with tab_dash:
 # ==============================================================================
 with tab_capex:
     st.subheader("Part A: Country Market Entry, Distributor Pricing & 1st-Year Navagro Assumptions")
-    st.caption("Edit Distributor Margin %, Current/Projected Prices & Volumes in 000' Kg/Ltr, Navagro 1st-Year Price/Volume, and Country WACC %.")
-    
     edited_capex_mkt = st.data_editor(st.session_state.capex_mkt_df, num_rows="dynamic", width="stretch", height=320)
     if not edited_capex_mkt.equals(st.session_state.capex_mkt_df):
         st.session_state.capex_mkt_df = edited_capex_mkt
@@ -393,8 +452,6 @@ with tab_capex:
 
     st.divider()
     st.subheader("Part B: Itemized Reg & Trial CapEx Cost Schedule by Country ($)")
-    st.caption("Mirrors Section B & E of your CapEx Approval Form: Patent Search, GLP/Data Generation, Field Trials, Data Compensation & Registration Fees.")
-    
     edited_capex_cost = st.data_editor(st.session_state.capex_cost_df, num_rows="dynamic", width="stretch", height=320)
     if not edited_capex_cost.equals(st.session_state.capex_cost_df):
         st.session_state.capex_cost_df = edited_capex_cost
@@ -406,7 +463,6 @@ with tab_capex:
         "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs ($)"
     ]
     cost_calc["Total Country CapEx ($)"] = cost_calc[cost_cols_numeric].sum(axis=1)
-
     capex_merged = pd.merge(edited_capex_mkt, cost_calc, on="Country", how="left").fillna(0)
     
     capex_out_rows = []
@@ -544,6 +600,13 @@ with tab_sens:
         })
     wave_summary = pd.DataFrame(wave_rows)
     st.dataframe(wave_summary, width="stretch", hide_index=True)
+
+    fig_bubble = px.scatter(
+        res_df, x="Reg CapEx ($)", y="Country NPV ($)", size="Steady Rev ($)",
+        color="Entry Wave", hover_name="Country",
+        title="Country Portfolio Matrix: NPV ($) vs. Regulatory CapEx ($)"
+    )
+    st.plotly_chart(fig_bubble, width="stretch")
 
     st.divider()
     st.subheader("2. Two-Way Sensitivity Matrix: Global NPV ($) & IRR vs. Market Share & CIF COGS")
