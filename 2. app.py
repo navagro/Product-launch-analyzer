@@ -507,11 +507,13 @@ with tab_capex:
         st.rerun()
 
     cost_calc = edited_capex_cost.copy()
+        cost_calc = edited_capex_cost.copy()
     cost_cols_numeric = [
         "Patent Search ($)", "GLP / Data Gen ($)", "Field Trials ($)",
         "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs ($)"
     ]
     cost_calc["Total Country CapEx ($)"] = cost_calc[cost_cols_numeric].sum(axis=1)
+
     capex_merged = pd.merge(edited_capex_mkt, cost_calc, on="Country", how="left").fillna(0)
     
     capex_out_rows = []
