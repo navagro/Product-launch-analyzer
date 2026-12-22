@@ -693,7 +693,6 @@ with tab_glp:
     ], columns=["Window", "Milestone", "Wave 1 / 1B Action", "Wave 2 (Andean) Action"])
     st.table(glp_data)
 with tab_ai:
-    with tab_ai:
     st.subheader("AI-Powered Commercial, Credit & CapEx Approval Strategist")
     if st.button("🚀 Generate GPM Executive Briefing & Risk Prediction"):
         clean_key = api_key.strip().strip('"').strip("'")
@@ -726,4 +725,3 @@ with tab_ai:
                         st.error(f"Gemini API Error: {last_err}")
                 except Exception as e:
                     st.error(f"Connection Error: {e}")
-
