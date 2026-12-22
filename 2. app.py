@@ -709,7 +709,7 @@ with tab_ai:
                     prompt = p1 + p2 + p3 + p4
                     output_text = None
                     last_err = None
-                    for model_name in ["gemini-3.8-flash", "gemini-2.5-flash"]:
+                    for model_name in ["gemini-3.5-flash-lite", "gemini-3.8-flash"]:
                         try:
                             interaction = client.interactions.create(
                                 model=model_name,
