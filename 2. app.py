@@ -16,7 +16,7 @@ st.markdown("""
     /* Main Green-to-Blue Corporate Header Banner */
     .navagro-banner {
         background: linear-gradient(90deg, #1B5E20 0%, #0D47A1 100%);
-        padding: 18px 24px;
+        padding: 20px 26px;
         border-radius: 10px;
         color: #FFFFFF;
         margin-bottom: 18px;
@@ -24,31 +24,32 @@ st.markdown("""
     }
     .navagro-banner h1 {
         color: #FFFFFF !important;
-        font-size: 1.75rem !important;
-        margin: 0 0 4px 0 !important;
+        font-size: 1.8rem !important;
+        margin: 0 0 6px 0 !important;
         padding: 0 !important;
     }
     .navagro-banner p {
         color: #E3F2FD !important;
-        font-size: 0.95rem !important;
+        font-size: 0.98rem !important;
         margin: 0 !important;
     }
     /* Crisp White Logo Container for Maximum Sharpness & Contrast */
     .logo-box {
         background-color: #FFFFFF;
-        padding: 10px 14px;
+        padding: 12px 16px;
         border-radius: 10px;
         border: 2px solid #0D47A1;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
         display: flex;
         align-items: center;
         justify-content: center;
     }
-    /* Bordered KPI Metric Cards (Alternating Green & Blue Left Accents) */
+    /* Bordered KPI Metric Cards (Green & Blue Accents) */
     div[data-testid="stMetric"] {
         background-color: #FFFFFF;
         border: 1px solid #C5D9ED;
         border-left: 5px solid #0D47A1;
+        border-top: 2px solid #1B5E20;
         padding: 14px 18px;
         border-radius: 8px;
         box-shadow: 0 2px 6px rgba(11, 37, 69, 0.06);
@@ -92,11 +93,11 @@ for candidate in ["logo.png", "logo.jpg", "logo.jpeg", "Logo.png", "LOGO.png", "
         break
 
 # --- CORPORATE HEADER WITH LARGE SHARP LOGO + GREEN & BLUE BANNER ---
-head_col1, head_col2 = st.columns([0.22, 0.78], vertical_alignment="center")
+head_col1, head_col2 = st.columns([0.24, 0.76], vertical_alignment="center")
 with head_col1:
     if logo_bytes:
         st.markdown('<div class="logo-box">', unsafe_allow_html=True)
-        st.image(logo_bytes, width=230)
+        st.image(logo_bytes, width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
 with head_col2:
     st.markdown("""
@@ -209,10 +210,10 @@ def compute_payback(cash_flows):
             return float(year_idx)
     return None
 
-# --- CLEAN COLLAPSIBLE SIDEBAR WITH LOGO ---
+# --- CLEAN COLLAPSIBLE SIDEBAR WITH LARGE SHARP LOGO ---
 with st.sidebar:
     if logo_bytes:
-        st.markdown('<div class="logo-box" style="margin-bottom: 12px;">', unsafe_allow_html=True)
+        st.markdown('<div class="logo-box" style="margin-bottom: 14px;">', unsafe_allow_html=True)
         st.image(logo_bytes, width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
 
@@ -513,9 +514,9 @@ with tab_capex:
     cost_calc = edited_capex_cost.copy()
     cost_cols_numeric = [
         "Patent Search ($)", "GLP / Data Gen ($)", "Field Trials ($)",
-        "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs (\$)"
+        "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs ($)"
     ]
-    cost_calc["Total Country CapEx (\$)"] = cost_calc[cost_cols_numeric].sum(axis=1)
+    cost_calc["Total Country CapEx ($)"] = cost_calc[cost_cols_numeric].sum(axis=1)
     capex_merged = pd.merge(edited_capex_mkt, cost_calc, on="Country", how="left").fillna(0)
     
     capex_out_rows = []
@@ -523,13 +524,13 @@ with tab_capex:
 
     for _, row in capex_merged.iterrows():
         dist_margin = float(row["Distributor Margin (%)"]) / 100.0
-        curr_dist_p = float(row["Current Market Price @ Dist. (\$/L)"])
+        curr_dist_p = float(row["Current Market Price @ Dist. ($/L)"])
         curr_vol_k = float(row["Current Market Vol (000' Kg/Ltr)"])
-        proj_dist_p = float(row["Projected Market Price @ Dist. (\$/L)"])
+        proj_dist_p = float(row["Projected Market Price @ Dist. ($/L)"])
         proj_vol_k = float(row["Projected Market Vol (000' Kg/Ltr)"])
         comp_share_pct = float(row["Top Competitor Share (%)"])
         
-        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr (\$/L)"])
+        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr ($/L)"])
         nav_p1 = base_nav_p1 * (1 + price_shock)
         
         nav_vol1_k = float(row["Navagro Vol 1st Yr (000' Kg/Ltr)"])
@@ -715,4 +716,15 @@ with tab_glp:
         ["Phase 4 (Mar 2028 – Sep 2028)", "Wave 1 Launch & Wave 2 Filing", "Commercial launch in Wave 1/1B; generate early cash flow to self-fund Wave 2", "Submit Wave 2 dossiers 18–24 months ahead of Q4 2029/Q1 2030 patent expiry"],
         ["Phase 5 (Q3 2029 – Q1 2030)", "Patent Cliff Day-1 Launch", "Shift Wave 1 supply to direct China toll-formulation via site-addition", "Obtain Andean approvals; pre-position inventory for Day-1 patent expiry launch"]
     ], columns=["Window", "Milestone", "Wave 1 / 1B Action", "Wave 2 (Andean) Action"])
-    st.table(glp_data
+    st.table(glp_data)
+
+# ==============================================================================
+# TAB 6: GEMINI AI EXECUTIVE STRATEGIST
+# ==============================================================================
+with tab_ai:
+    st.subheader("AI-Powered Commercial, Credit & CapEx Approval Strategist")
+    if st.button("🚀 Generate GPM Executive Briefing & Risk Prediction"):
+        clean_key = api_key.strip().strip('"').strip("'")
+        if not clean_key:
+            st.warning("Please paste your Gemini API Key (starts with AQ. or AIza) in the left sidebar first.")
+        else:
