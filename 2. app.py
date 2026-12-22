@@ -14,7 +14,7 @@ st.markdown("""
 <style>
     .navagro-banner {
         background: linear-gradient(90deg, #1B5E20 0%, #0D47A1 100%);
-        padding: 20px 26px;
+        padding: 18px 26px;
         border-radius: 10px;
         color: #FFFFFF;
         margin-bottom: 18px;
@@ -22,13 +22,23 @@ st.markdown("""
     }
     .navagro-banner h1 {
         color: #FFFFFF !important;
-        font-size: 1.8rem !important;
-        margin: 0 0 6px 0 !important;
+        font-size: 1.75rem !important;
+        margin: 0 0 4px 0 !important;
         padding: 0 !important;
+    }
+    .navagro-banner .prod-tag {
+        background-color: rgba(255, 255, 255, 0.16);
+        border-left: 4px solid #A5D6A7;
+        padding: 6px 12px;
+        border-radius: 6px;
+        color: #FFFFFF !important;
+        font-size: 1.05rem !important;
+        font-weight: 700 !important;
+        margin: 8px 0 6px 0 !important;
     }
     .navagro-banner p {
         color: #E3F2FD !important;
-        font-size: 0.98rem !important;
+        font-size: 0.92rem !important;
         margin: 0 !important;
     }
     div[data-testid="stMetric"] {
@@ -74,18 +84,6 @@ for candidate in ["logo.png", "logo.jpg", "logo.jpeg", "Logo.png", "LOGO.png", "
         with open(candidate, "rb") as f:
             logo_bytes = f.read()
         break
-
-head_col1, head_col2 = st.columns([0.24, 0.76], vertical_alignment="center")
-with head_col1:
-    if logo_bytes:
-        st.image(logo_bytes, width="stretch")
-with head_col2:
-    st.markdown("""
-    <div class="navagro-banner">
-        <h1>Navagro Global Product Launch & CapEx Portal</h1>
-        <p>Global Product Management (GPM) Decision System | Commercial Cash Flows, Country CapEx & Gemini AI Strategy</p>
-    </div>
-    """, unsafe_allow_html=True)
 
 DEFAULT_COUNTRIES = [
     ["Wave 1", "Caribbean & Guianas", "Guyana", "PTCCB", "Formulated GLP + CFS", 185000, 0.02, 0.15, 0.04, 42.0, 9700, "Miller / Trade Credit (90d)", 90, 60, 30],
@@ -225,6 +223,19 @@ with st.sidebar:
 
     with st.expander("📂 5. Upload Custom Excel", expanded=False):
         uploaded_file = st.file_uploader("Upload Country Table (.xlsx)", type=["xlsx"])
+
+head_col1, head_col2 = st.columns([0.24, 0.76], vertical_alignment="center")
+with head_col1:
+    if logo_bytes:
+        st.image(logo_bytes, width="stretch")
+with head_col2:
+    st.markdown(f"""
+    <div class="navagro-banner">
+        <h1>Navagro Global Product Launch & CapEx Portal</h1>
+        <div class="prod-tag">Product : {product_name}</div>
+        <p>Global Product Management (GPM) Decision System | Commercial Cash Flows, Country CapEx & Gemini AI Strategy</p>
+    </div>
+    """, unsafe_allow_html=True)
 
 if uploaded_file is not None:
     try:
@@ -691,8 +702,4 @@ with tab_ai:
         else:
             with st.spinner("Analyzing IRR, Payback, Country CapEx, Relative Market Share & Working Capital Traps..."):
                 try:
-                    client = genai.Client(api_key=clean_key)
-                    p1 = f"Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro. Analyze {product_name}. "
-                    p2 = f"NPV: ${port_npv:,.0f}, IRR: {port_irr*100:.1f}%, Payback: {port_payback} Yrs, Break-Even Vol: {port_be_vol:,.0f} L. "
-                    p3 = f"Waves: {wave_summary.to_dict(orient='records')}. CapEx Summary: {capex_summary_df.to_dict(orient='records')}. "
-                    p4 = "Provide an executive memo covering: 1) Quick-Win Markets (Shortest Payback & Lowest CapEx), 2) Pricing & Relative Market Share,
+                    
