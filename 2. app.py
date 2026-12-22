@@ -50,12 +50,6 @@ st.markdown("""
         border-radius: 8px;
         box-shadow: 0 2px 6px rgba(11, 37, 69, 0.06);
     }
-    button[data-baseweb="tab"][aria-selected="true"] {
-        background-color: #E3F2FD !important;
-        border-bottom: 3px solid #1B5E20 !important;
-        color: #0D47A1 !important;
-        font-weight: 700 !important;
-    }
     .verdict-go {
         background: linear-gradient(90deg, #E8F5E9 0%, #E3F2FD 100%);
         border-left: 6px solid #1B5E20;
@@ -75,7 +69,7 @@ st.markdown("""
         font-weight: 600;
         margin-bottom: 16px;
     }
-        div[data-baseweb="tab-list"] {
+    div[data-baseweb="tab-list"] {
         background: linear-gradient(90deg, #0D47A1 0%, #1565C0 100%) !important;
         padding: 8px 12px !important;
         border-radius: 10px !important;
@@ -102,7 +96,6 @@ st.markdown("""
         border-bottom: 3px solid #A5D6A7 !important;
         color: #FFFFFF !important;
     }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -114,38 +107,38 @@ for candidate in ["logo.png", "logo.jpg", "logo.jpeg", "Logo.png", "LOGO.png", "
         break
 
 DEFAULT_COUNTRIES = [
-    ["Wave 1", "Caribbean & Guianas", "Guyana", "PTCCB", "Formulated GLP + CFS", 185000, 0.02, 0.15, 0.04, 42.0, 9700, "Miller / Trade Credit (90d)", 90, 60, 30],
-    ["Wave 1", "Caribbean & Guianas", "Suriname", "Min. Agric. (LVV)", "Formulated GLP + CFS", 65000, 0.02, 0.15, 0.03, 42.0, 4400, "Miller / Trade Credit (90d)", 90, 60, 30],
-    ["Wave 1", "Caribbean & Guianas", "Dominican Republic", "Min. Agricultura", "Formulated GLP + CFS", 180000, 0.02, 0.18, 0.04, 44.0, 7000, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 1", "Caribbean & Guianas", "Trinidad, Jamaica & Belize", "National PCBs", "Formulated GLP + CFS", 35000, 0.02, 0.20, 0.02, 40.0, 4000, "Standard Trade (60d)", 60, 60, 30],
-    ["Wave 1", "West Africa (ECOWAS)", "Nigeria", "NAFDAC", "Formulated GLP + CFS", 4500000, 0.02, 0.12, 0.07, 28.0, 20500, "Advance / Confirmed LC (0d)", 0, 75, 30],
-    ["Wave 1", "West Africa (ECOWAS)", "Ghana", "EPA Ghana", "Formulated GLP + CFS", 350000, 0.02, 0.14, 0.06, 28.0, 10200, "Sight LC / Short Credit (30d)", 30, 60, 30],
-    ["Wave 1", "West Africa (ECOWAS)", "Sahelian States (CSP)", "CSP Committee", "Formulated GLP + CFS", 3650000, 0.02, 0.12, 0.06, 27.5, 25300, "Sight LC / Short Credit (30d)", 30, 75, 30],
-    ["Wave 1", "East & Southern Africa", "Tanzania", "TPHPA", "Formulated GLP + CFS", 1100000, 0.02, 0.15, 0.06, 28.0, 17500, "Sight LC / Short Credit (30d)", 30, 60, 30],
-    ["Wave 1", "East & Southern Africa", "Madagascar", "Min. Agric.", "Formulated GLP + CFS", 1500000, 0.02, 0.16, 0.05, 27.5, 10500, "Advance / Sight LC (0d)", 0, 75, 30],
-    ["Wave 1", "East & Southern Africa", "Uganda & Mozambique", "National Authorities", "Formulated GLP + CFS", 300000, 0.02, 0.15, 0.05, 28.0, 5200, "Sight LC / Short Credit (30d)", 30, 60, 30],
-    ["Wave 1", "Middle East & Central Asia", "Iraq", "Min. of Agriculture", "Formulated GLP + CFS", 90000, 0.02, 0.22, 0.03, 36.0, 12800, "Tender LC / Advance (0d)", 0, 60, 30],
-    ["Wave 1", "Middle East & Central Asia", "Uzbekistan & Kazakhstan", "State Chem. Comm.", "Formulated GLP + CFS", 110000, 0.02, 0.20, 0.04, 35.0, 13500, "Advance / Sight LC (15d)", 15, 60, 30],
-    ["Wave 1", "Middle East & Central Asia", "Egypt", "APC", "Formulated GLP + CFS", 450000, 0.02, 0.18, 0.04, 34.0, 30000, "LC 60 Days", 60, 60, 30],
-    ["Wave 1B", "Central America", "Panama", "MIDA", "Formulated GLP + TC COA", 85000, 0.02, 0.20, 0.03, 42.0, 7200, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 1B", "Central America", "Nicaragua", "IPSA", "Formulated + Basic TC", 95000, 0.02, 0.18, 0.04, 41.0, 10400, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 1B", "Central America", "Honduras & El Salvador", "SENASA / MAG", "Formulated + Basic TC", 40000, 0.02, 0.18, 0.04, 41.0, 6300, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 1B", "Southeast Asia (Frontier)", "Myanmar", "PPD", "Formulated GLP + CFS", 7000000, 0.02, 0.14, 0.05, 26.0, 4400, "Border TT / Advance (0d)", 0, 60, 30],
-    ["Wave 1B", "Southeast Asia (Frontier)", "Cambodia", "MAFF", "Formulated GLP + CFS", 3400000, 0.02, 0.15, 0.06, 26.5, 9600, "Short Trade Credit (30d)", 30, 60, 30],
-    ["Wave 1B", "Southeast Asia (Frontier)", "Laos", "DOA", "Formulated GLP + CFS", 800000, 0.02, 0.15, 0.05, 26.5, 4400, "Short Trade Credit (30d)", 30, 60, 30],
-    ["Wave 2", "Andean + Venezuela", "Colombia", "ICA / ANLA / INS", "Mandatory 2x TC 5-Batch", 627000, 0.02, 0.22, 0.04, 45.0, 18800, "LATAM Crop Credit (150d)", 150, 75, 30],
-    ["Wave 2", "Andean + Venezuela", "Peru", "SENASA / DIGESA", "Mandatory 2x TC 5-Batch", 438000, 0.02, 0.20, 0.04, 45.0, 17800, "LATAM Crop Credit (150d)", 150, 75, 30],
-    ["Wave 2", "Andean + Venezuela", "Ecuador", "AGROCALIDAD", "Mandatory 2x TC 5-Batch", 350000, 0.02, 0.18, 0.04, 44.0, 8650, "LATAM Crop Credit (120d)", 120, 60, 30],
-    ["Wave 2", "Andean + Venezuela", "Venezuela", "INSAI", "Mandatory TC 5-Batch", 135000, 0.02, 0.16, 0.03, 44.0, 8650, "USD / USDT Advance (0d)", 0, 60, 30],
-    ["Wave 3", "Tier-2 Giants (Hold)", "Brazil", "MAPA / IBAMA / ANVISA", "Full Tier-2 TC + Local Tox", 1600000, 0.02, 0.25, 0.05, 32.0, 250000, "Safra Crop Credit (180d)", 180, 90, 30],
-    ["Wave 3", "Tier-2 Giants (Hold)", "Vietnam", "PPD", "Full Tier-2 TC + IP Hold", 7100000, 0.02, 0.16, 0.04, 29.0, 90000, "Distributor Credit (60d)", 60, 60, 30],
-    ["Wave 3", "Tier-2 Giants (Hold)", "Indonesia", "Kementan", "Full Tier-2 TC + IP Hold", 10200000, 0.02, 0.18, 0.04, 30.0, 95000, "Distributor Credit (60d)", 60, 60, 30],
-    ["Wave 3", "Tier-2 Giants (Hold)", "Thailand", "DOA", "Full Tier-2 TC + IP Hold", 9500000, 0.02, 0.16, 0.03, 29.0, 90000, "Distributor Credit (60d)", 60, 60, 30],
-    ["Wave 3", "Tier-2 Giants (Hold)", "Philippines", "FPA", "Full Tier-2 TC + IP Hold", 4800000, 0.02, 0.18, 0.04, 43.0, 80000, "Distributor Credit (60d)", 60, 60, 30],
+    [True, "Wave 1", "Caribbean & Guianas", "Guyana", "PTCCB", "Formulated GLP + CFS", 185000, 0.02, 0.15, 0.04, 42.0, 9700, "Miller / Trade Credit (90d)", 90, 60, 30],
+    [True, "Wave 1", "Caribbean & Guianas", "Suriname", "Min. Agric. (LVV)", "Formulated GLP + CFS", 65000, 0.02, 0.15, 0.03, 42.0, 4400, "Miller / Trade Credit (90d)", 90, 60, 30],
+    [True, "Wave 1", "Caribbean & Guianas", "Dominican Republic", "Min. Agricultura", "Formulated GLP + CFS", 180000, 0.02, 0.18, 0.04, 44.0, 7000, "LATAM Crop Credit (120d)", 120, 60, 30],
+    [True, "Wave 1", "Caribbean & Guianas", "Trinidad, Jamaica & Belize", "National PCBs", "Formulated GLP + CFS", 35000, 0.02, 0.20, 0.02, 40.0, 4000, "Standard Trade (60d)", 60, 60, 30],
+    [True, "Wave 1", "West Africa (ECOWAS)", "Nigeria", "NAFDAC", "Formulated GLP + CFS", 4500000, 0.02, 0.12, 0.07, 28.0, 20500, "Advance / Confirmed LC (0d)", 0, 75, 30],
+    [True, "Wave 1", "West Africa (ECOWAS)", "Ghana", "EPA Ghana", "Formulated GLP + CFS", 350000, 0.02, 0.14, 0.06, 28.0, 10200, "Sight LC / Short Credit (30d)", 30, 60, 30],
+    [True, "Wave 1", "West Africa (ECOWAS)", "Sahelian States (CSP)", "CSP Committee", "Formulated GLP + CFS", 3650000, 0.02, 0.12, 0.06, 27.5, 25300, "Sight LC / Short Credit (30d)", 30, 75, 30],
+    [True, "Wave 1", "East & Southern Africa", "Tanzania", "TPHPA", "Formulated GLP + CFS", 1100000, 0.02, 0.15, 0.06, 28.0, 17500, "Sight LC / Short Credit (30d)", 30, 60, 30],
+    [True, "Wave 1", "East & Southern Africa", "Madagascar", "Min. Agric.", "Formulated GLP + CFS", 1500000, 0.02, 0.16, 0.05, 27.5, 10500, "Advance / Sight LC (0d)", 0, 75, 30],
+    [True, "Wave 1", "East & Southern Africa", "Uganda & Mozambique", "National Authorities", "Formulated GLP + CFS", 300000, 0.02, 0.15, 0.05, 28.0, 5200, "Sight LC / Short Credit (30d)", 30, 60, 30],
+    [True, "Wave 1", "Middle East & Central Asia", "Iraq", "Min. of Agriculture", "Formulated GLP + CFS", 90000, 0.02, 0.22, 0.03, 36.0, 12800, "Tender LC / Advance (0d)", 0, 60, 30],
+    [True, "Wave 1", "Middle East & Central Asia", "Uzbekistan & Kazakhstan", "State Chem. Comm.", "Formulated GLP + CFS", 110000, 0.02, 0.20, 0.04, 35.0, 13500, "Advance / Sight LC (15d)", 15, 60, 30],
+    [True, "Wave 1", "Middle East & Central Asia", "Egypt", "APC", "Formulated GLP + CFS", 450000, 0.02, 0.18, 0.04, 34.0, 30000, "LC 60 Days", 60, 60, 30],
+    [True, "Wave 1B", "Central America", "Panama", "MIDA", "Formulated GLP + TC COA", 85000, 0.02, 0.20, 0.03, 42.0, 7200, "LATAM Crop Credit (120d)", 120, 60, 30],
+    [True, "Wave 1B", "Central America", "Nicaragua", "IPSA", "Formulated + Basic TC", 95000, 0.02, 0.18, 0.04, 41.0, 10400, "LATAM Crop Credit (120d)", 120, 60, 30],
+    [True, "Wave 1B", "Central America", "Honduras & El Salvador", "SENASA / MAG", "Formulated + Basic TC", 40000, 0.02, 0.18, 0.04, 41.0, 6300, "LATAM Crop Credit (120d)", 120, 60, 30],
+    [True, "Wave 1B", "Southeast Asia (Frontier)", "Myanmar", "PPD", "Formulated GLP + CFS", 7000000, 0.02, 0.14, 0.05, 26.0, 4400, "Border TT / Advance (0d)", 0, 60, 30],
+    [True, "Wave 1B", "Southeast Asia (Frontier)", "Cambodia", "MAFF", "Formulated GLP + CFS", 3400000, 0.02, 0.15, 0.06, 26.5, 9600, "Short Trade Credit (30d)", 30, 60, 30],
+    [True, "Wave 1B", "Southeast Asia (Frontier)", "Laos", "DOA", "Formulated GLP + CFS", 800000, 0.02, 0.15, 0.05, 26.5, 4400, "Short Trade Credit (30d)", 30, 60, 30],
+    [True, "Wave 2", "Andean + Venezuela", "Colombia", "ICA / ANLA / INS", "Mandatory 2x TC 5-Batch", 627000, 0.02, 0.22, 0.04, 45.0, 18800, "LATAM Crop Credit (150d)", 150, 75, 30],
+    [True, "Wave 2", "Andean + Venezuela", "Peru", "SENASA / DIGESA", "Mandatory 2x TC 5-Batch", 438000, 0.02, 0.20, 0.04, 45.0, 17800, "LATAM Crop Credit (150d)", 150, 75, 30],
+    [True, "Wave 2", "Andean + Venezuela", "Ecuador", "AGROCALIDAD", "Mandatory 2x TC 5-Batch", 350000, 0.02, 0.18, 0.04, 44.0, 8650, "LATAM Crop Credit (120d)", 120, 60, 30],
+    [True, "Wave 2", "Andean + Venezuela", "Venezuela", "INSAI", "Mandatory TC 5-Batch", 135000, 0.02, 0.16, 0.03, 44.0, 8650, "USD / USDT Advance (0d)", 0, 60, 30],
+    [True, "Wave 3", "Tier-2 Giants (Hold)", "Brazil", "MAPA / IBAMA / ANVISA", "Full Tier-2 TC + Local Tox", 1600000, 0.02, 0.25, 0.05, 32.0, 250000, "Safra Crop Credit (180d)", 180, 90, 30],
+    [True, "Wave 3", "Tier-2 Giants (Hold)", "Vietnam", "PPD", "Full Tier-2 TC + IP Hold", 7100000, 0.02, 0.16, 0.04, 29.0, 90000, "Distributor Credit (60d)", 60, 60, 30],
+    [True, "Wave 3", "Tier-2 Giants (Hold)", "Indonesia", "Kementan", "Full Tier-2 TC + IP Hold", 10200000, 0.02, 0.18, 0.04, 30.0, 95000, "Distributor Credit (60d)", 60, 60, 30],
+    [True, "Wave 3", "Tier-2 Giants (Hold)", "Thailand", "DOA", "Full Tier-2 TC + IP Hold", 9500000, 0.02, 0.16, 0.03, 29.0, 90000, "Distributor Credit (60d)", 60, 60, 30],
+    [True, "Wave 3", "Tier-2 Giants (Hold)", "Philippines", "FPA", "Full Tier-2 TC + IP Hold", 4800000, 0.02, 0.18, 0.04, 43.0, 80000, "Distributor Credit (60d)", 60, 60, 30],
 ]
 
 COLUMNS = [
-    "Entry Wave", "Region", "Country / Territory", "Regulatory Authority",
+    "Include in Launch", "Entry Wave", "Region", "Country / Territory", "Regulatory Authority",
     "Dossier Requirement", "Total Crop Area (Ha)", "Target Share",
     "Top Competitor Share", "Real Market Growth", "CIF Export Price (\$/L)",
     "Reg & Trial CapEx (\$)", "Payment Profile", "DSO (Days)", "DIO (Days)", "DPO (Days)"
@@ -156,7 +149,7 @@ DEFAULT_CAPEX_MARKET = [
     ["Suriname", "Wave 1", 20.0, 52.0, 2026, 71.5, 2028, 52.5, 76.0, 15.0, 42.0, 0.50, 12.0],
     ["Dominican Republic", "Wave 1", 22.0, 56.0, 2026, 198.0, 2028, 56.5, 214.0, 18.0, 44.0, 1.39, 13.0],
     ["Nigeria", "Wave 1", 18.0, 34.0, 2026, 4950.0, 2028, 34.5, 5667.0, 12.0, 28.0, 34.65, 16.0],
-    ["CSP Sahel (9 Countries)", "Wave 1", 18.0, 33.5, 2026, 4015.0, 2028, 34.0, 4511.0, 12.0, 27.5, 28.11, 15.0],
+    ["Sahelian States (CSP)", "Wave 1", 18.0, 33.5, 2026, 4015.0, 2028, 34.0, 4511.0, 12.0, 27.5, 28.11, 15.0],
     ["Tanzania", "Wave 1", 18.0, 34.0, 2026, 1210.0, 2028, 34.5, 1359.0, 15.0, 28.0, 8.47, 15.0],
     ["Madagascar", "Wave 1", 18.0, 33.5, 2026, 1650.0, 2028, 34.0, 1819.0, 16.0, 27.5, 11.55, 15.0],
     ["Nicaragua", "Wave 1B", 20.0, 51.0, 2026, 104.5, 2028, 51.5, 113.0, 18.0, 41.0, 0.73, 13.5],
@@ -183,7 +176,7 @@ DEFAULT_CAPEX_COSTS = [
     ["Suriname", 0, 500, 0, 0, 2400, 2000],
     ["Dominican Republic", 500, 1000, 0, 0, 3500, 3500],
     ["Nigeria", 1000, 1500, 11000, 0, 5000, 4500],
-    ["CSP Sahel (9 Countries)", 1000, 1500, 13000, 0, 6300, 6000],
+    ["Sahelian States (CSP)", 1000, 1500, 13000, 0, 6300, 6000],
     ["Tanzania", 500, 1000, 10000, 0, 4000, 3500],
     ["Madagascar", 500, 1000, 4500, 0, 3000, 3000],
     ["Nicaragua", 500, 1000, 3400, 0, 3500, 3500],
@@ -229,7 +222,7 @@ with st.sidebar:
     with st.expander("💲 2. Pricing, Formulation & COGS", expanded=True):
         cif_export_price = st.number_input("CIF Export Price / Selling Price (\$/L)", value=32.0, step=0.5)
         override_country_price = st.checkbox("Apply Global CIF Export Price to All Countries", value=False)
-        cif_cogs = st.number_input("CIF COGS ($ / Liter)", value=19.0, step=0.5)
+        cif_cogs = st.number_input("CIF COGS (\$ / Liter)", value=19.0, step=0.5)
         dose_rate = st.number_input("Dose Rate (Liters / Ha)", value=1.1, step=0.1)
         ai1_gl = st.number_input("AI-1 Active Content (g/L)", value=25.0, step=1.0)
         ai2_gl = st.number_input("AI-2 Active Content (g/L)", value=125.0, step=5.0)
@@ -268,6 +261,8 @@ with head_col2:
 if uploaded_file is not None:
     try:
         raw_df = pd.read_excel(uploaded_file)
+        if "Include in Launch" not in raw_df.columns:
+            raw_df.insert(0, "Include in Launch", True)
     except Exception as e:
         st.error(f"Could not read Excel file: {e}")
         raw_df = pd.DataFrame(DEFAULT_COUNTRIES, columns=COLUMNS)
@@ -276,10 +271,79 @@ else:
 
 if "country_df" not in st.session_state or uploaded_file is not None:
     st.session_state.country_df = raw_df.copy()
+if "Include in Launch" not in st.session_state.country_df.columns:
+    st.session_state.country_df.insert(0, "Include in Launch", True)
 if "capex_mkt_df" not in st.session_state:
     st.session_state.capex_mkt_df = pd.DataFrame(DEFAULT_CAPEX_MARKET, columns=CAPEX_MARKET_COLS)
 if "capex_cost_df" not in st.session_state:
     st.session_state.capex_cost_df = pd.DataFrame(DEFAULT_CAPEX_COSTS, columns=CAPEX_COST_COLS)
+
+tab_select, tab_dash, tab_capex, tab_data, tab_sens, tab_glp, tab_ai = st.tabs([
+    "🌐 1. Country Selection & Scope",
+    "📋 2. Executive Summary Dashboard",
+    "🏗️ 3. Detailed Country CapEx & Market Entry",
+    "🌍 4. Global Commercial & NWC Model",
+    "🎚️ 5. Sensitivity & Wave Analysis",
+    "🧪 6. GLP Roadmap & GPM Gate",
+    "🤖 7. Gemini AI Risk & Strategy"
+])
+
+# ==============================================================================
+# TAB 1: COUNTRY SELECTION & SCOPE (CONTROLS ALL DOWNSTREAM CALCULATIONS)
+# ==============================================================================
+with tab_select:
+    st.subheader("Select Target Launch Countries & Scope")
+    st.caption("Check or uncheck any country below. All financial models, CapEx schedules, sensitivity matrices, and AI briefings automatically update to reflect only your selected countries.")
+
+    b_col1, b_col2, b_col3, b_col4 = st.columns([1, 1, 1, 1.5])
+    if b_col1.button("✅ Select All Countries", width="stretch"):
+        st.session_state.country_df["Include in Launch"] = True
+        st.rerun()
+    if b_col2.button("🌊 Wave 1 Only", width="stretch"):
+        st.session_state.country_df["Include in Launch"] = st.session_state.country_df["Entry Wave"] == "Wave 1"
+        st.rerun()
+    if b_col3.button("🚀 Wave 1 + 1B Only", width="stretch"):
+        st.session_state.country_df["Include in Launch"] = st.session_state.country_df["Entry Wave"].isin(["Wave 1", "Wave 1B"])
+        st.rerun()
+    if b_col4.button("🚫 Deselect All (Clear)", width="stretch"):
+        st.session_state.country_df["Include in Launch"] = False
+        st.rerun()
+
+    sel_cols = ["Include in Launch", "Entry Wave", "Region", "Country / Territory", "Regulatory Authority", "Dossier Requirement", "Total Crop Area (Ha)", "Reg & Trial CapEx (\$)"]
+    edited_selection = st.data_editor(
+        st.session_state.country_df[sel_cols],
+        column_config={
+            "Include in Launch": st.column_config.CheckboxColumn("Include in Launch", help="Check to include in launch model", default=True),
+            "Entry Wave": st.column_config.TextColumn(disabled=True),
+            "Region": st.column_config.TextColumn(disabled=True),
+            "Country / Territory": st.column_config.TextColumn(disabled=True),
+            "Regulatory Authority": st.column_config.TextColumn(disabled=True),
+            "Dossier Requirement": st.column_config.TextColumn(disabled=True),
+            "Total Crop Area (Ha)": st.column_config.NumberColumn(format="%d", disabled=True),
+            "Reg & Trial CapEx (\$)": st.column_config.NumberColumn(format="\$%d", disabled=True),
+        },
+        hide_index=True,
+        width="stretch",
+        height=540
+    )
+
+    if not edited_selection["Include in Launch"].equals(st.session_state.country_df["Include in Launch"]):
+        st.session_state.country_df["Include in Launch"] = edited_selection["Include in Launch"].values
+        st.rerun()
+
+# Filter active countries for ALL calculations across the entire app
+active_country_df = st.session_state.country_df[st.session_state.country_df["Include in Launch"] == True].copy()
+selected_country_names = set(active_country_df["Country / Territory"].tolist())
+
+if len(active_country_df) == 0:
+    st.warning("⚠️ No countries are currently selected in Tab 1 (Country Selection & Scope). Please select at least one country to compute financial metrics.")
+    st.stop()
+
+with tab_select:
+    s_m1, s_m2, s_m3 = st.columns(3)
+    s_m1.metric("Selected Launch Countries", f"{len(active_country_df)} of {len(st.session_state.country_df)}")
+    s_m2.metric("Selected Addressable Crop Area", f"{active_country_df['Total Crop Area (Ha)'].sum():,.0f} Ha")
+    s_m3.metric("Selected Country Reg CapEx", f"\${active_country_df['Reg & Trial CapEx (\$)'].sum():,.0f}")
 
 def run_financial_model(df_input):
     eff_cogs = cif_cogs * (1 + cogs_shock)
@@ -395,7 +459,7 @@ def run_financial_model(df_input):
 
     return pd.DataFrame(calc_rows), port_cfs
 
-res_df, portfolio_cfs = run_financial_model(st.session_state.country_df)
+res_df, portfolio_cfs = run_financial_model(active_country_df)
 
 port_npv = npf.npv(wacc, portfolio_cfs)
 port_irr = npf.irr(portfolio_cfs)
@@ -418,16 +482,11 @@ total_3yr_rev = res_df["Steady Rev (\$)"].sum() * (y1_ramp + y2_ramp + y3_ramp)
 port_net_margin = ((total_3yr_ebitda - total_3yr_fin_cost) / total_3yr_rev * 100) if total_3yr_rev > 0 else 0
 port_ebitda_margin = (total_3yr_ebitda / total_3yr_rev * 100) if total_3yr_rev > 0 else 0
 
-tab_dash, tab_capex, tab_data, tab_sens, tab_glp, tab_ai = st.tabs([
-    "📋 1. Executive Summary Dashboard",
-    "🏗️ 2. Detailed Country CapEx & Market Entry",
-    "🌍 3. Global Commercial & NWC Model",
-    "🎚️ 4. Sensitivity & Wave Analysis",
-    "🧪 5. GLP Roadmap & GPM Gate",
-    "🤖 6. Gemini AI Risk & Strategy"
-])
-
+# ==============================================================================
+# TAB 2: EXECUTIVE SUMMARY DASHBOARD
+# ==============================================================================
 with tab_dash:
+    st.info(f"📌 **Active Launch Scope:** {len(active_country_df)} of {len(st.session_state.country_df)} countries selected (edit country choices in **Tab 1: Country Selection & Scope**).")
     is_go = port_npv > 0 and (port_payback or 99) <= 3.0
     if is_go:
         st.markdown(f'<div class="verdict-go">✅ GPM EXECUTIVE VERDICT: GO FOR LAUNCH — {product_name} delivers ${port_npv:,.0f} NPV ({port_irr*100:.1f}% IRR) with a {port_payback}-year payback (within 3.0-yr corporate hurdle).</div>', unsafe_allow_html=True)
@@ -453,6 +512,7 @@ with tab_dash:
         st.subheader("GPM CapEx & Commercial Summary Card")
         summary_card = pd.DataFrame([
             ["Product / Molecule", product_name],
+            ["Selected Launch Scope", f"{len(active_country_df)} of {len(st.session_state.country_df)} Countries"],
             ["Total Investment (GLP + Reg. CapEx)", f"${total_capex:,.0f}"],
             ["Peak Working Capital (Y3 Ending NWC)", f"${res_df['Y3 End NWC (\$)'].sum():,.0f}"],
             ["Avg. CIF Export Selling Price (\$/L)", f"${avg_export_price:.2f} / L"],
@@ -488,7 +548,7 @@ with tab_dash:
         )
         st.plotly_chart(fig_cf, width="stretch")
 
-        st.subheader("🏆 Top 5 Markets by NPV (\$)")
+        st.subheader("🏆 Top 5 Selected Markets by NPV (\$)")
         top5_npv = res_df.sort_values(by="Country NPV (\$)", ascending=False).head(5)[
             ["Country", "Entry Wave", "Country NPV (\$)", "Country IRR (%)", "Payback Period (Yrs)"]
         ]
@@ -497,35 +557,50 @@ with tab_dash:
     st.divider()
     rank_c1, rank_c2 = st.columns(2)
     with rank_c1:
-        st.subheader("⚡ Top 5 Markets with Shortest Payback")
+        st.subheader("⚡ Top 5 Selected Markets with Shortest Payback")
         top5_pb = res_df.sort_values(by=["Payback_Num", "Country IRR (%)"], ascending=[True, False]).head(5)[
             ["Country", "Entry Wave", "Payback Period (Yrs)", "Break-Even Period (Yrs)", "Country IRR (%)", "Payment Profile"]
         ]
         st.dataframe(top5_pb, width="stretch", hide_index=True)
 
     with rank_c2:
-        st.subheader("💰 Top 5 Markets with Lowest Investment Cost")
+        st.subheader("💰 Top 5 Selected Markets with Lowest Investment Cost")
         top5_low_capex = res_df.sort_values(by=["Reg CapEx (\$)", "Country NPV (\$)"], ascending=[True, False]).head(5)[
             ["Country", "Entry Wave", "Reg CapEx (\$)", "Country NPV (\$)", "Country IRR (%)", "Payback Period (Yrs)"]
         ]
         st.dataframe(top5_low_capex, width="stretch", hide_index=True)
 
+# ==============================================================================
+# TAB 3: DETAILED COUNTRY CAPEX & MARKET ENTRY ANALYSIS
+# ==============================================================================
 with tab_capex:
-    st.subheader("Part A: Country Market Entry, Distributor Pricing & 1st-Year Navagro Assumptions")
-    edited_capex_mkt = st.data_editor(st.session_state.capex_mkt_df, num_rows="dynamic", width="stretch", height=320)
-    if not edited_capex_mkt.equals(st.session_state.capex_mkt_df):
-        st.session_state.capex_mkt_df = edited_capex_mkt
+    st.subheader("Part A: Country Market Entry, Distributor Pricing & 1st-Year Navagro Assumptions (Filtered by Selection)")
+    active_capex_mkt_view = st.session_state.capex_mkt_df[st.session_state.capex_mkt_df["Country"].isin(selected_country_names)].copy()
+    edited_capex_mkt = st.data_editor(active_capex_mkt_view, num_rows="dynamic", width="stretch", height=320)
+    if not edited_capex_mkt.equals(active_capex_mkt_view):
+        for _, u_row in edited_capex_mkt.iterrows():
+            mask = st.session_state.capex_mkt_df["Country"] == u_row["Country"]
+            if mask.any():
+                st.session_state.capex_mkt_df.loc[mask, :] = u_row.values
+            else:
+                st.session_state.capex_mkt_df = pd.concat([st.session_state.capex_mkt_df, pd.DataFrame([u_row])], ignore_index=True)
         st.rerun()
 
     st.divider()
-    st.subheader("Part B: Itemized Reg & Trial CapEx Cost Schedule by Country (\$)")
-    edited_capex_cost = st.data_editor(st.session_state.capex_cost_df, num_rows="dynamic", width="stretch", height=320)
-    if not edited_capex_cost.equals(st.session_state.capex_cost_df):
-        st.session_state.capex_cost_df = edited_capex_cost
+    st.subheader("Part B: Itemized Reg & Trial CapEx Cost Schedule by Country ($) (Filtered by Selection)")
+    active_capex_cost_view = st.session_state.capex_cost_df[st.session_state.capex_cost_df["Country"].isin(selected_country_names)].copy()
+    edited_capex_cost = st.data_editor(active_capex_cost_view, num_rows="dynamic", width="stretch", height=320)
+    if not edited_capex_cost.equals(active_capex_cost_view):
+        for _, c_row in edited_capex_cost.iterrows():
+            mask = st.session_state.capex_cost_df["Country"] == c_row["Country"]
+            if mask.any():
+                st.session_state.capex_cost_df.loc[mask, :] = c_row.values
+            else:
+                st.session_state.capex_cost_df = pd.concat([st.session_state.capex_cost_df, pd.DataFrame([c_row])], ignore_index=True)
         st.rerun()
 
     cost_calc = edited_capex_cost.copy()
-    cost_calc["Total Country CapEx (\$)"] = cost_calc.iloc[:, 1:].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1)
+    cost_calc["Total Country CapEx ($)"] = cost_calc.iloc[:, 1:].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1)
     capex_merged = pd.merge(edited_capex_mkt, cost_calc, on="Country", how="left").fillna(0)
     
     capex_out_rows = []
@@ -533,18 +608,18 @@ with tab_capex:
 
     for _, row in capex_merged.iterrows():
         dist_margin = float(row["Distributor Margin (%)"]) / 100.0
-        curr_dist_p = float(row["Current Market Price @ Dist. (\$/L)"])
+        curr_dist_p = float(row["Current Market Price @ Dist. ($/L)"])
         curr_vol_k = float(row["Current Market Vol (000' Kg/Ltr)"])
-        proj_dist_p = float(row["Projected Market Price @ Dist. (\$/L)"])
+        proj_dist_p = float(row["Projected Market Price @ Dist. ($/L)"])
         proj_vol_k = float(row["Projected Market Vol (000' Kg/Ltr)"])
         comp_share_pct = float(row["Top Competitor Share (%)"])
         
-        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr (\$/L)"])
+        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr ($/L)"])
         nav_p1 = base_nav_p1 * (1 + price_shock)
         
         nav_vol1_k = float(row["Navagro Vol 1st Yr (000' Kg/Ltr)"])
         c_wacc = float(row["WACC (%)"]) / 100.0
-        tot_capex_c = float(row["Total Country CapEx (\$)"])
+        tot_capex_c = float(row["Total Country CapEx ($)"])
 
         implied_grower_p = curr_dist_p / (1 - dist_margin) if dist_margin < 1 else curr_dist_p
         curr_mkt_val_k = curr_dist_p * curr_vol_k
@@ -572,17 +647,17 @@ with tab_capex:
             "Country": row["Country"],
             "Wave": row["Wave"],
             "Price Yr -> Entry Yr": f"{int(row['Price Year'])} -> {int(row['Navagro Entry Year'])}",
-            "Implied Grower Price (\$/L)": round(implied_grower_p, 2),
+            "Implied Grower Price ($/L)": round(implied_grower_p, 2),
             "Curr. Mkt Value (000' $)": round(curr_mkt_val_k, 1),
             "Proj. Mkt Value (000' $)": round(proj_mkt_val_k, 1),
-            "Navagro 1st Yr Price (\$/L)": round(nav_p1, 2),
+            "Navagro 1st Yr Price ($/L)": round(nav_p1, 2),
             "Navagro 1st Yr Rev (000' $)": round(nav_rev_1st_yr_k, 1),
             "Navagro 1st Yr Share (%)": round(nav_mkt_share_1st_yr, 2),
             "Navagro Rel. Market Share % (1st Yr)": round(nav_rel_share_1st_yr, 1),
             "Navagro 1st Yr GM (%)": round(nav_gm_1st_yr_pct, 1),
             "WACC (%)": round(c_wacc * 100, 1),
-            "Total Reg & Trial CapEx (\$)": round(tot_capex_c, 0),
-            "Country NPV @ WACC (\$)": round(c_npv_val, 0),
+            "Total Reg & Trial CapEx ($)": round(tot_capex_c, 0),
+            "Country NPV @ WACC ($)": round(c_npv_val, 0),
             "Country IRR (%)": round(c_irr_val * 100, 1) if (c_irr_val is not None and not np.isnan(c_irr_val)) else 0.0,
             "Payback (Yrs)": c_pb_val if c_pb_val else "> 3.0"
         })
@@ -591,13 +666,15 @@ with tab_capex:
 
     st.divider()
     st.subheader("Part C: Calculated Country CapEx Approval & Market Valuation Output")
-    k_c1, k_c2, k_c3, k_c4 = st.columns(4)
-    k_c1.metric("Projected Addressable Market (000' $)", f"${capex_summary_df['Proj. Mkt Value (000\' $)'].sum():,.0f}K")
-    k_c2.metric("Navagro Year 1 Revenue (000' $)", f"${capex_summary_df['Navagro 1st Yr Rev (000\' $)'].sum():,.0f}K")
-    k_c3.metric("Total Country Reg & Trial CapEx", f"${capex_summary_df['Total Reg & Trial CapEx (\$)'].sum():,.0f}")
-    k_c4.metric("Total CapEx Schedule NPV", f"${capex_summary_df['Country NPV @ WACC (\$)'].sum():,.0f}")
-
-    st.dataframe(capex_summary_df, width="stretch", hide_index=True)
+    if len(capex_summary_df) > 0:
+        k_c1, k_c2, k_c3, k_c4 = st.columns(4)
+        k_c1.metric("Projected Addressable Market (000' $)", f"${capex_summary_df['Proj. Mkt Value (000\' $)'].sum():,.0f}K")
+        k_c2.metric("Navagro Year 1 Revenue (000' $)", f"${capex_summary_df['Navagro 1st Yr Rev (000\' $)'].sum():,.0f}K")
+        k_c3.metric("Total Country Reg & Trial CapEx", f"${capex_summary_df['Total Reg & Trial CapEx ($)'].sum():,.0f}")
+        k_c4.metric("Total CapEx Schedule NPV", f"${capex_summary_df['Country NPV @ WACC ($)'].sum():,.0f}")
+        st.dataframe(capex_summary_df, width="stretch", hide_index=True)
+    else:
+        st.info("None of the currently selected countries have detailed CapEx schedules in Part A/B.")
 
     capex_buf = io.BytesIO()
     with pd.ExcelWriter(capex_buf, engine="openpyxl") as writer:
@@ -611,11 +688,19 @@ with tab_capex:
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
 
+# ==============================================================================
+# TAB 4: GLOBAL COMMERCIAL & NWC MODEL
+# ==============================================================================
 with tab_data:
-    st.subheader("Editable Country Commercial & Working Capital Inputs")
-    edited_df = st.data_editor(st.session_state.country_df, num_rows="dynamic", width="stretch", height=340)
-    if not edited_df.equals(st.session_state.country_df):
-        st.session_state.country_df = edited_df
+    st.subheader("Editable Country Commercial & Working Capital Inputs (Selected Countries)")
+    edited_df = st.data_editor(active_country_df, num_rows="dynamic", width="stretch", height=340)
+    if not edited_df.equals(active_country_df):
+        for _, row_ed in edited_df.iterrows():
+            m_idx = st.session_state.country_df["Country / Territory"] == row_ed["Country / Territory"]
+            if m_idx.any():
+                st.session_state.country_df.loc[m_idx, :] = row_ed.values
+            else:
+                st.session_state.country_df = pd.concat([st.session_state.country_df, pd.DataFrame([row_ed])], ignore_index=True)
         st.rerun()
 
     st.subheader("Country-Wise Profitability, IRR, Payback, Break-Even & NWC Schedule")
@@ -635,121 +720,13 @@ with tab_data:
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
 
+# ==============================================================================
+# TAB 5: SENSITIVITY & WAVE ROLLUP
+# ==============================================================================
 with tab_sens:
-    st.subheader("1. Launch Wave Rollup (NPV, IRR, NWC & Net Cash Flow)")
+    st.subheader("1. Launch Wave Rollup (Selected Markets Only)")
     wave_rows = []
     capex_col = [c for c in res_df.columns if "CapEx" in c][0]
     for wave_name, grp in res_df.groupby("Entry Wave"):
         w_cf0 = -grp[capex_col].sum()
-        w_cfs = [w_cf0, grp["Y1 Net CF (\$)"].sum(), grp["Y2 Net CF (\$)"].sum(), grp["Y3 Net CF (\$)"].sum()]
-        w_irr = npf.irr(w_cfs)
-        w_pb = compute_payback(w_cfs)
-        wave_rows.append({
-            "Entry Wave": wave_name,
-            "Markets": len(grp),
-            "Steady Vol (L)": grp["Steady Vol (L)"].sum(),
-            "Steady Rev (\$)": grp["Steady Rev (\$)"].sum(),
-            "Reg CapEx (\$)": grp[capex_col].sum(),
-            "Y3 End NWC (\$)": grp["Y3 End NWC (\$)"].sum(),
-            "3-Yr Cum. Net CF (\$)": sum(w_cfs),
-            "Wave NPV (\$)": round(npf.npv(wacc, w_cfs), 0),
-            "Wave IRR (%)": round(w_irr * 100, 1) if (w_irr is not None and not np.isnan(w_irr)) else 0.0,
-            "Wave Payback (Yrs)": w_pb if w_pb else "> 3.0"
-        })
-    wave_summary = pd.DataFrame(wave_rows)
-    st.dataframe(wave_summary, width="stretch", hide_index=True)
-
-    fig_bubble = px.scatter(
-        res_df, x=capex_col, y="Country NPV (\$)", size="Steady Rev (\$)",
-        color="Entry Wave", hover_name="Country",
-        color_discrete_sequence=["#1B5E20", "#0D47A1", "#2E7D32", "#1976D2"],
-        title="Country Portfolio Matrix: NPV (\$) vs. Regulatory CapEx (\$)"
-    )
-    st.plotly_chart(fig_bubble, width="stretch")
-
-    st.divider()
-    st.subheader("2. Two-Way Sensitivity Matrix: Global NPV (\$) & IRR vs. Market Share & CIF COGS")
-    shares_grid = [0.01, 0.015, 0.02, 0.03, 0.04]
-    cogs_grid = [cif_cogs * 0.85, cif_cogs * 0.925, cif_cogs, cif_cogs * 1.075, cif_cogs * 1.15]
-    
-    in_capex_col = [c for c in st.session_state.country_df.columns if "CapEx" in c][0]
-    in_price_col = [c for c in st.session_state.country_df.columns if "Price" in c][0]
-    sens_matrix = []
-    for sh in shares_grid:
-        row_dict = {"Target Share": f"{sh*100:.1f}%"}
-        for cg in cogs_grid:
-            sim_cf0 = -(st.session_state.country_df[in_capex_col].sum() + glp_global_cost)
-            sim_cfs = [sim_cf0, 0.0, 0.0, 0.0]
-            for _, r in st.session_state.country_df.iterrows():
-                vol = float(r["Total Crop Area (Ha)"]) * sh * dose_rate
-                pr = cif_export_price if override_country_price else float(r[in_price_col])
-                rg = float(r.get("Real Market Growth", 0.04))
-                dso, dio, dpo = float(r["DSO (Days)"]), float(r["DIO (Days)"]), float(r["DPO (Days)"])
-                p_nwc = 0.0
-                for idx, rf in enumerate([y1_ramp, y2_ramp * (1 + rg), y3_ramp * ((1 + rg) ** 2)]):
-                    vy = vol * rf
-                    ry = vy * pr
-                    cy = vy * cg
-                    eb = ry - cy - (ry * sga_pct)
-                    enwc = (ry * dso / 365.0) + (cy * dio / 365.0) - (cy * dpo / 365.0)
-                    fc = max(0.0, (p_nwc + enwc) / 2.0) * wc_apr
-                    tx = max(0.0, eb - fc) * tax_rate
-                    sim_cfs[idx + 1] += (eb - fc - tx - (enwc - p_nwc))
-                    p_nwc = enwc
-            s_npv = npf.npv(wacc, sim_cfs)
-            s_irr = npf.irr(sim_cfs)
-            irr_str = f"{s_irr*100:.0f}%" if (s_irr is not None and not np.isnan(s_irr)) else "N/A"
-            row_dict[f"COGS ${cg:.1f}/L"] = f"${s_npv:,.0f} ({irr_str})"
-        sens_matrix.append(row_dict)
-    st.table(pd.DataFrame(sens_matrix))
-
-with tab_glp:
-    st.subheader("GPM Stage-Gate & CapEx Approval Check")
-    g1, g2, g3, g4 = st.columns(4)
-    g1.info(f"**3-Year Payback Rule:** {'✅ PASS' if (port_payback and port_payback <= 3.0) else '⚠️ REVIEW'} ({port_payback or '>3.0'} Yrs)")
-    g2.info(f"**25% EBITDA Benchmark:** {'✅ PASS' if port_ebitda_margin >= 25.0 else '⚠️ BELOW'} ({port_ebitda_margin:.1f}%)")
-    g3.info(f"**IRR vs WACC Hurdle:** {'✅ PASS' if (not np.isnan(port_irr) and port_irr > wacc) else '❌ BELOW'} ({port_irr*100:.1f}%)")
-    g4.info(f"**Value Creation (NPV):** {'✅ POSITIVE' if port_npv > 0 else '❌ NEGATIVE'}")
-
-    st.write("**OECD-GLP Data Generation & Patent-Expiry Milestones (2026–2030)**")
-    glp_data = pd.DataFrame([
-        ["Phase 1 (Dec 2026 – Feb 2027)", "Batch Production & GLP Kickoff", "Produce 5 pilot batches in India; start Phys-Chem, 6-Pack Tox & Accelerated Stability", "Sign Chinese TC supply + LoA for FPB & Cyhalofop 5-Batch GLP"],
-        ["Phase 2 (Mar 2027 – Jul 2027)", "Core GLP & Indian CFS", "Complete 6-Pack Tox & Phys-Chem; obtain CIB&RC Export Reg + Apostilled CFS", "Complete Ecotox GLP; compile CAN Res. 2075 dossiers; legalize LoAs"],
-        ["Phase 3 (Aug 2027 – Feb 2028)", "Wave 1 Filings & Wave 2 Trials", "Submit dossiers in Guyana, DR, Nigeria, CSP Sahel, Tanzania, Cambodia", "Execute 2-season trials in Colombia (ICA) & Peru (SENASA)"],
-        ["Phase 4 (Mar 2028 – Sep 2028)", "Wave 1 Launch & Wave 2 Filing", "Commercial launch in Wave 1/1B; generate early cash flow to self-fund Wave 2", "Submit Wave 2 dossiers 18–24 months ahead of Q4 2029/Q1 2030 patent expiry"],
-        ["Phase 5 (Q3 2029 – Q1 2030)", "Patent Cliff Day-1 Launch", "Shift Wave 1 supply to direct China toll-formulation via site-addition", "Obtain Andean approvals; pre-position inventory for Day-1 patent expiry launch"]
-    ], columns=["Window", "Milestone", "Wave 1 / 1B Action", "Wave 2 (Andean) Action"])
-    st.table(glp_data)
-with tab_ai:
-    st.subheader("AI-Powered Commercial, Credit & CapEx Approval Strategist")
-    if st.button("🚀 Generate GPM Executive Briefing & Risk Prediction"):
-        clean_key = api_key.strip().strip('"').strip("'")
-        if not clean_key:
-            st.warning("Please add GEMINI_API_KEY in Streamlit Secrets or paste it into the left sidebar.")
-        else:
-            with st.spinner("Analyzing IRR, Payback, Country CapEx, Relative Market Share & Working Capital Traps..."):
-                try:
-                    client = genai.Client(api_key=clean_key)
-                    p1 = f"Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro. Analyze {product_name}. "
-                    p2 = f"NPV: ${port_npv:,.0f}, IRR: {port_irr*100:.1f}%, Payback: {port_payback} Yrs, Break-Even Vol: {port_be_vol:,.0f} L. "
-                    p3 = f"Waves: {wave_summary.to_dict(orient='records')}. CapEx Summary: {capex_summary_df.to_dict(orient='records')}. "
-                    p4 = "Provide an executive memo covering: 1) Quick-Win Markets (Shortest Payback & Lowest CapEx), 2) Pricing & Relative Market Share, 3) Credit & DSO Traps, 4) Final Go/No-Go Recommendation."
-                    prompt = p1 + p2 + p3 + p4
-                    output_text = None
-                    last_err = None
-                    for model_name in ["gemini-3.5-flash-lite", "gemini-3.8-flash"]:
-                        try:
-                            interaction = client.interactions.create(
-                                model=model_name,
-                                input=prompt
-                            )
-                            output_text = interaction.output_text
-                            break
-                        except Exception as m_err:
-                            last_err = m_err
-                    if output_text:
-                        st.markdown(output_text)
-                    else:
-                        st.error(f"Gemini API Error: {last_err}")
-                except Exception as e:
-                    st.error(f"Connection Error: {e}")
+        w_cfs = [w_
