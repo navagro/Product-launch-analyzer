@@ -729,4 +729,63 @@ with tab_sens:
     capex_col = [c for c in res_df.columns if "CapEx" in c][0]
     for wave_name, grp in res_df.groupby("Entry Wave"):
         w_cf0 = -grp[capex_col].sum()
-        w_cfs = [w_
+        w_cfs = [w_cf0, grp["Y1 Net CF ($)"].sum(), grp["Y2 Net CF ($)"].sum(), grp["Y3 Net CF ($)"].sum()]
+        w_irr = npf.irr(w_cfs)
+        w_pb = compute_payback(w_cfs)
+        wave_rows.append({
+            "Entry Wave": wave_name,
+            "Markets": len(grp),
+            "Steady Vol (L)": grp["Steady Vol (L)"].sum(),
+            "Steady Rev ($)": grp["Steady Rev ($)"].sum(),
+            "Reg CapEx ($)": grp[capex_col].sum(),
+            "Y3 End NWC ($)": grp["Y3 End NWC ($)"].sum(),
+            "3-Yr Cum. Net CF ($)": sum(w_cfs),
+            "Wave NPV ($)": round(npf.npv(wacc, w_cfs), 0),
+            "Wave IRR (%)": round(w_irr * 100, 1) if (w_irr is not None and not np.isnan(w_irr)) else 0.0,
+            "Wave Payback (Yrs)": w_pb if w_pb else "> 3.0"
+        })
+    wave_summary = pd.DataFrame(wave_rows)
+    st.dataframe(wave_summary, width="stretch", hide_index=True)
+    fig_bubble = px.scatter(
+        res_df, x=capex_col, y="Country NPV ($)", size="Steady Rev ($)",
+        color="Entry Wave", hover_name="Country",
+        color_discrete_sequence=["#1B5E20", "#0D47A1", "#2E7D32", "#1976D2"],
+        title="Selected Country Portfolio Matrix: NPV ($) vs. Regulatory CapEx ($)"
+    )
+    st.plotly_chart(fig_bubble, width="stretch")
+    st.divider()
+    st.subheader("2. Two-Way Sensitivity Matrix: Global NPV ($) & IRR vs. Market Share & CIF COGS (Selected Countries)")
+    shares_grid = [0.01, 0.015, 0.02, 0.03, 0.04]
+    cogs_grid = [cif_cogs * 0.85, cif_cogs * 0.925, cif_cogs, cif_cogs * 1.075, cif_cogs * 1.15]
+    
+    in_capex_col = [c for c in active_country_df.columns if "CapEx" in c][0]
+    in_price_col = [c for c in active_country_df.columns if "Price" in c][0]
+    sens_matrix = []
+    for sh in shares_grid:
+        row_dict = {"Target Share": f"{sh*100:.1f}%"}
+        for cg in cogs_grid:
+            sim_cf0 = -(active_country_df[in_capex_col].sum() + glp_global_cost)
+            sim_cfs = [sim_cf0, 0.0, 0.0, 0.0]
+            for _, r in active_country_df.iterrows():
+                vol = float(r["Total Crop Area (Ha)"]) * sh * dose_rate
+                pr = cif_export_price if override_country_price else float(r[in_price_col])
+                rg = float(r.get("Real Market Growth", 0.04))
+                dso, dio, dpo = float(r["DSO (Days)"]), float(r["DIO (Days)"]), float(r["DPO (Days)"])
+                p_nwc = 0.0
+                for idx, rf in enumerate([y1_ramp, y2_ramp * (1 + rg), y3_ramp * ((1 + rg) ** 2)]):
+                    vy = vol * rf
+                    ry = vy * pr
+                    cy = vy * cg
+                    eb = ry - cy - (ry * sga_pct)
+                    enwc = (ry * dso / 365.0) + (cy * dio / 365.0) - (cy * dpo / 365.0)
+                    fc = max(0.0, (p_nwc + enwc) / 2.0) * wc_apr
+                    tx = max(0.0, eb - fc) * tax_rate
+                    sim_cfs[idx + 1] += (eb - fc - tx - (enwc - p_nwc))
+                    p_nwc = enwc
+            s_npv = npf.npv(wacc, sim_cfs)
+            s_irr = npf.irr(sim_cfs)
+            irr_str = f"{s_irr*100:.0f}%" if (s_irr is not None and not np.isnan(s_irr)) else "N/A"
+            row_dict[f"COGS ${cg:.1f}/L"] = f"${s_npv:,.0f} ({irr_str})"
+        sens_matrix.append(row_dict)
+    st.table(pd.DataFrame(sens_matrix))
+
