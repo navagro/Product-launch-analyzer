@@ -605,8 +605,7 @@ with tab_capex:
     
     capex_out_rows = []
     eff_cogs_capex = cif_cogs * (1 + cogs_shock)
-
-        c_curr_p_col = [c for c in capex_merged.columns if "Current Market Price" in c][0]
+    c_curr_p_col = [c for c in capex_merged.columns if "Current Market Price" in c][0]
     c_proj_p_col = [c for c in capex_merged.columns if "Projected Market Price" in c][0]
     c_nav_p_col = [c for c in capex_merged.columns if "Navagro Price 1st Yr" in c][0]
     c_tot_capex_col = [c for c in capex_merged.columns if "Total Country CapEx" in c][0]
