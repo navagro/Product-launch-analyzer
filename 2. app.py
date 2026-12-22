@@ -507,13 +507,7 @@ with tab_capex:
         st.rerun()
 
     cost_calc = edited_capex_cost.copy()
-        cost_calc = edited_capex_cost.copy()
-    cost_cols_numeric = [
-        "Patent Search ($)", "GLP / Data Gen ($)", "Field Trials ($)",
-        "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs ($)"
-    ]
-    cost_calc["Total Country CapEx ($)"] = cost_calc[cost_cols_numeric].sum(axis=1)
-
+    cost_calc["Total Country CapEx (\$)"] = cost_calc.iloc[:, 1:].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1)
     capex_merged = pd.merge(edited_capex_mkt, cost_calc, on="Country", how="left").fillna(0)
     
     capex_out_rows = []
@@ -731,32 +725,4 @@ with tab_ai:
                     prompt_lines = [
                         f"Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro.",
                         f"Analyze this product launch ({product_name}):",
-                        f"- Executive Metrics: NPV ${port_npv:,.0f}, IRR {port_irr*100:.1f}%, Payback {port_payback} Yrs, Break-Even Vol {port_be_vol:,.0f} L, Avg CIF Export Price ${avg_export_price:.2f}/L, Relative Market Share {weighted_rel_share:.1f}%, Real Market Growth {weighted_real_growth:.1f}%, Net Margin {port_net_margin:.1f}%.",
-                        f"- Wave Summary: {wave_summary.to_dict(orient='records')}",
-                        f"- Fastest Payback Markets: {top5_pb.to_dict(orient='records')}",
-                        f"- Lowest Investment Cost Markets: {top5_low_capex.to_dict(orient='records')}",
-                        f"- Detailed Country CapEx & 1st Year Entry Analysis: {capex_summary_df.to_dict(orient='records')}",
-                        "Provide a sharp executive memo covering:",
-                        "1. Quick-Win Markets (Shortest Payback & Lowest CapEx): Highlight how fast-payback and low-CapEx bridged markets can be launched first to generate early cash flow.",
-                        "2. GPM Portfolio & CIF Export Pricing Assessment: Evaluate our CIF Export Price vs. Distributor Margin assumptions and Navagro 1st-Year Relative Market Share across countries.",
-                        "3. Country CapEx, Payback & Credit Traps: Flag countries where Payback exceeds 3.0 years or where heavy field trial CapEx + 120-180 day DSO erodes IRR, and recommend specific credit/bridging fixes.",
-                        "4. Final Go / No-Go & Approval Recommendation: Clear sign-off guidance for Sales & Marketing, CFO, R&D, and GPM."
-                    ]
-                    prompt = "\n".join(prompt_lines)
-                    response = None
-                    last_err = None
-                    for model_name in ["gemini-3.8-flash", "gemini-3.8-pro"]:
-                        try:
-                            response = client.models.generate_content(
-                                model=model_name,
-                                contents=prompt
-                            )
-                            break
-                        except Exception as m_err:
-                            last_err = m_err
-                    if response:
-                        st.markdown(response.text)
-                    else:
-                        st.error(f"Gemini API Error: {last_err}")
-                except Exception as e:
-                    st.error(f"Connection Error: {e}")
+                        f"- Executive Metrics: NPV ${port_npv:,.0f}, IRR {port_irr*100:.1f}%, Payback {port_payback} Yrs, Break-Even Vol {port_be_vol:,.0f} L, Avg CIF Export Price ${avg_export_price:.2f}/L, Relative Market Share {weighted_rel_share:.1f}%, Real Market Growth {weighted_real_growth:.1f}%, Net Margin {port_net_margin:.
