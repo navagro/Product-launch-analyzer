@@ -726,7 +726,7 @@ with tab_ai:
             with st.spinner("Analyzing IRR, Payback, Country CapEx, Relative Market Share & Working Capital Traps..."):
                 try:
                     client = genai.Client(api_key=clean_key)
-                                       prompt_lines = [
+                    prompt_lines = [
                         f"Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro.",
                         f"Analyze this product launch ({product_name}):",
                         f"- Executive Metrics: NPV ${port_npv:,.0f}, IRR {port_irr*100:.1f}%, Payback {port_payback} Yrs, Break-Even Vol {port_be_vol:,.0f} L, Avg CIF Export Price ${avg_export_price:.2f}/L, Relative Market Share {weighted_rel_share:.1f}%, Real Market Growth {weighted_real_growth:.1f}%, Net Margin {port_net_margin:.1f}%.",
