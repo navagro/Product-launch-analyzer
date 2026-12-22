@@ -705,4 +705,23 @@ with tab_ai:
                     client = genai.Client(api_key=clean_key)
                     p1 = f"Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro. Analyze {product_name}. "
                     p2 = f"NPV: ${port_npv:,.0f}, IRR: {port_irr*100:.1f}%, Payback: {port_payback} Yrs, Break-Even Vol: {port_be_vol:,.0f} L. "
-                    p3 = f"Waves: {wave_summary.to_dict(orient='records')}. CapEx Summary: {capex_summary_df
+                    p3 = f"Waves: {wave_summary.to_dict(orient='records')}. CapEx Summary: {capex_summary_df.to_dict(orient='records')}. "
+                    p4 = "Provide an executive memo covering: 1) Quick-Win Markets (Shortest Payback & Lowest CapEx), 2) Pricing & Relative Market Share, 3) Credit & DSO Traps, 4) Final Go/No-Go Recommendation."
+                    prompt = p1 + p2 + p3 + p4
+                    response = None
+                    last_err = None
+                    for model_name in ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"]:
+                        try:
+                            response = client.models.generate_content(
+                                model=model_name,
+                                contents=prompt
+                            )
+                            break
+                        except Exception as m_err:
+                            last_err = m_err
+                    if response:
+                        st.markdown(response.text)
+                    else:
+                        st.error(f"Gemini API Error: {last_err}")
+                except Exception as e:
+                    st.error(f"Connection Error: {e}")
