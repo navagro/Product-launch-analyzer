@@ -731,7 +731,7 @@ with tab_data:
 with tab_sens:
     st.subheader("1. Launch Wave Rollup (Selected Markets Only)")
     wave_rows = []
-        capex_col = [c for c in res_df.columns if "CapEx" in c][0]
+    capex_col = [c for c in res_df.columns if "CapEx" in c][0]
     y1_col = [c for c in res_df.columns if "Y1 Net CF" in c][0]
     y2_col = [c for c in res_df.columns if "Y2 Net CF" in c][0]
     y3_col = [c for c in res_df.columns if "Y3 Net CF" in c][0]
