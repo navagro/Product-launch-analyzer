@@ -13,7 +13,6 @@ st.set_page_config(page_title="Navagro Global Product Launch & CapEx Analyzer", 
 # --- CUSTOM GREEN & BLUE CORPORATE UI STYLING ---
 st.markdown("""
 <style>
-    /* Main Green-to-Blue Corporate Header Banner */
     .navagro-banner {
         background: linear-gradient(90deg, #1B5E20 0%, #0D47A1 100%);
         padding: 20px 26px;
@@ -33,7 +32,6 @@ st.markdown("""
         font-size: 0.98rem !important;
         margin: 0 !important;
     }
-    /* Crisp White Logo Container for Maximum Sharpness & Contrast */
     .logo-box {
         background-color: #FFFFFF;
         padding: 12px 16px;
@@ -44,7 +42,6 @@ st.markdown("""
         align-items: center;
         justify-content: center;
     }
-    /* Bordered KPI Metric Cards (Green & Blue Accents) */
     div[data-testid="stMetric"] {
         background-color: #FFFFFF;
         border: 1px solid #C5D9ED;
@@ -54,14 +51,12 @@ st.markdown("""
         border-radius: 8px;
         box-shadow: 0 2px 6px rgba(11, 37, 69, 0.06);
     }
-    /* Active Tab Styling in Green & Blue */
     button[data-baseweb="tab"][aria-selected="true"] {
         background-color: #E3F2FD !important;
         border-bottom: 3px solid #1B5E20 !important;
         color: #0D47A1 !important;
         font-weight: 700 !important;
     }
-    /* Executive Go / No-Go Verdict Banners */
     .verdict-go {
         background: linear-gradient(90deg, #E8F5E9 0%, #E3F2FD 100%);
         border-left: 6px solid #1B5E20;
@@ -524,13 +519,13 @@ with tab_capex:
 
     for _, row in capex_merged.iterrows():
         dist_margin = float(row["Distributor Margin (%)"]) / 100.0
-        curr_dist_p = float(row["Current Market Price @ Dist. ($/L)"])
+        curr_dist_p = float(row["Current Market Price @ Dist. (\$/L)"])
         curr_vol_k = float(row["Current Market Vol (000' Kg/Ltr)"])
-        proj_dist_p = float(row["Projected Market Price @ Dist. ($/L)"])
+        proj_dist_p = float(row["Projected Market Price @ Dist. (\$/L)"])
         proj_vol_k = float(row["Projected Market Vol (000' Kg/Ltr)"])
         comp_share_pct = float(row["Top Competitor Share (%)"])
         
-        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr ($/L)"])
+        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr (\$/L)"])
         nav_p1 = base_nav_p1 * (1 + price_shock)
         
         nav_vol1_k = float(row["Navagro Vol 1st Yr (000' Kg/Ltr)"])
@@ -728,3 +723,10 @@ with tab_ai:
         if not clean_key:
             st.warning("Please paste your Gemini API Key (starts with AQ. or AIza) in the left sidebar first.")
         else:
+            with st.spinner("Analyzing IRR, Payback, Country CapEx, Relative Market Share & Working Capital Traps..."):
+                try:
+                    client = genai.Client(api_key=clean_key)
+                    prompt = f"""
+                    Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro.
+                    Analyze this product launch ({product_name}):
+                    - Executive Metrics: NPV ${port_npv:,.0f}, IRR {port_irr*100:.1f}%, Payback {port_payback} Yrs, Break-Even Vol {port_be_vol:,.0f} L, Avg CIF Export Price ${avg_export_price:.2f}/L, Relative Market Share {weighted_rel_share:.1f}%, Real Market
