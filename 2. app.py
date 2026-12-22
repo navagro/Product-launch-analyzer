@@ -606,20 +606,26 @@ with tab_capex:
     capex_out_rows = []
     eff_cogs_capex = cif_cogs * (1 + cogs_shock)
 
+        c_curr_p_col = [c for c in capex_merged.columns if "Current Market Price" in c][0]
+    c_proj_p_col = [c for c in capex_merged.columns if "Projected Market Price" in c][0]
+    c_nav_p_col = [c for c in capex_merged.columns if "Navagro Price 1st Yr" in c][0]
+    c_tot_capex_col = [c for c in capex_merged.columns if "Total Country CapEx" in c][0]
+
     for _, row in capex_merged.iterrows():
         dist_margin = float(row["Distributor Margin (%)"]) / 100.0
-        curr_dist_p = float(row["Current Market Price @ Dist. ($/L)"])
+        curr_dist_p = float(row[c_curr_p_col])
         curr_vol_k = float(row["Current Market Vol (000' Kg/Ltr)"])
-        proj_dist_p = float(row["Projected Market Price @ Dist. ($/L)"])
+        proj_dist_p = float(row[c_proj_p_col])
         proj_vol_k = float(row["Projected Market Vol (000' Kg/Ltr)"])
         comp_share_pct = float(row["Top Competitor Share (%)"])
         
-        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr ($/L)"])
+        base_nav_p1 = cif_export_price if override_country_price else float(row[c_nav_p_col])
         nav_p1 = base_nav_p1 * (1 + price_shock)
         
         nav_vol1_k = float(row["Navagro Vol 1st Yr (000' Kg/Ltr)"])
         c_wacc = float(row["WACC (%)"]) / 100.0
-        tot_capex_c = float(row["Total Country CapEx ($)"])
+        tot_capex_c = float(row[c_tot_capex_col])
+
 
         implied_grower_p = curr_dist_p / (1 - dist_margin) if dist_margin < 1 else curr_dist_p
         curr_mkt_val_k = curr_dist_p * curr_vol_k
