@@ -694,6 +694,7 @@ with tab_glp:
     st.table(glp_data)
 
 with tab_ai:
+    with tab_ai:
     st.subheader("AI-Powered Commercial, Credit & CapEx Approval Strategist")
     if st.button("🚀 Generate GPM Executive Briefing & Risk Prediction"):
         clean_key = api_key.strip().strip('"').strip("'")
@@ -708,20 +709,22 @@ with tab_ai:
                     p3 = f"Waves: {wave_summary.to_dict(orient='records')}. CapEx Summary: {capex_summary_df.to_dict(orient='records')}. "
                     p4 = "Provide an executive memo covering: 1) Quick-Win Markets (Shortest Payback & Lowest CapEx), 2) Pricing & Relative Market Share, 3) Credit & DSO Traps, 4) Final Go/No-Go Recommendation."
                     prompt = p1 + p2 + p3 + p4
-                    response = None
+                    output_text = None
                     last_err = None
-                    for model_name in ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"]:
+                    for model_name in ["gemini-3.8-flash", "gemini-2.5-flash"]:
                         try:
-                            response = client.models.generate_content(
+                            interaction = client.interactions.create(
                                 model=model_name,
-                                contents=prompt
+                                input=prompt
                             )
+                            output_text = interaction.output_text
                             break
                         except Exception as m_err:
                             last_err = m_err
-                    if response:
-                        st.markdown(response.text)
+                    if output_text:
+                        st.markdown(output_text)
                     else:
                         st.error(f"Gemini API Error: {last_err}")
                 except Exception as e:
                     st.error(f"Connection Error: {e}")
+
