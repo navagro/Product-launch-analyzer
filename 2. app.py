@@ -10,23 +10,64 @@ from google import genai
 
 st.set_page_config(page_title="Navagro Global Product Launch & CapEx Analyzer", layout="wide")
 
-# --- CUSTOM CORPORATE CSS FOR BORDERED KPI CARDS & EXECUTIVE BANNERS ---
+# --- CUSTOM GREEN & BLUE CORPORATE UI STYLING ---
 st.markdown("""
 <style>
+    /* Main Green-to-Blue Corporate Header Banner */
+    .navagro-banner {
+        background: linear-gradient(90deg, #1B5E20 0%, #0D47A1 100%);
+        padding: 18px 24px;
+        border-radius: 10px;
+        color: #FFFFFF;
+        margin-bottom: 18px;
+        box-shadow: 0 4px 12px rgba(13, 71, 161, 0.15);
+    }
+    .navagro-banner h1 {
+        color: #FFFFFF !important;
+        font-size: 1.75rem !important;
+        margin: 0 0 4px 0 !important;
+        padding: 0 !important;
+    }
+    .navagro-banner p {
+        color: #E3F2FD !important;
+        font-size: 0.95rem !important;
+        margin: 0 !important;
+    }
+    /* Crisp White Logo Container for Maximum Sharpness & Contrast */
+    .logo-box {
+        background-color: #FFFFFF;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 2px solid #0D47A1;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    /* Bordered KPI Metric Cards (Alternating Green & Blue Left Accents) */
     div[data-testid="stMetric"] {
         background-color: #FFFFFF;
-        border: 1px solid #DCE4EC;
-        border-left: 5px solid #1B5E20;
+        border: 1px solid #C5D9ED;
+        border-left: 5px solid #0D47A1;
         padding: 14px 18px;
         border-radius: 8px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        box-shadow: 0 2px 6px rgba(11, 37, 69, 0.06);
     }
+    /* Active Tab Styling in Green & Blue */
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background-color: #E3F2FD !important;
+        border-bottom: 3px solid #1B5E20 !important;
+        color: #0D47A1 !important;
+        font-weight: 700 !important;
+    }
+    /* Executive Go / No-Go Verdict Banners */
     .verdict-go {
-        background-color: #E8F5E9;
+        background: linear-gradient(90deg, #E8F5E9 0%, #E3F2FD 100%);
         border-left: 6px solid #1B5E20;
-        color: #1B5E20;
+        border-right: 6px solid #0D47A1;
+        color: #0B2545;
         padding: 14px 18px;
-        border-radius: 6px;
+        border-radius: 8px;
         font-weight: 600;
         margin-bottom: 16px;
     }
@@ -35,31 +76,35 @@ st.markdown("""
         border-left: 6px solid #F57F17;
         color: #8D4004;
         padding: 14px 18px;
-        border-radius: 6px;
+        border-radius: 8px;
         font-weight: 600;
         margin-bottom: 16px;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# --- AUTO-DETECT COMPANY LOGO (logo.png / logo.jpg / Logo.png) ---
-logo_file = None
-for candidate in ["logo.png", "logo.jpg", "logo.jpeg", "Logo.png", "LOGO.png"]:
+# --- AUTO-DETECT COMPANY LOGO & READ RAW BYTES FOR MAXIMUM SHARPNESS ---
+logo_bytes = None
+for candidate in ["logo.png", "logo.jpg", "logo.jpeg", "Logo.png", "LOGO.png", "navagro new logo 30-11-26.png"]:
     if os.path.exists(candidate):
-        logo_file = candidate
+        with open(candidate, "rb") as f:
+            logo_bytes = f.read()
         break
 
-if logo_file:
-    st.logo(logo_file)
-
-# --- CORPORATE HEADER WITH LOGO ---
-head_col1, head_col2 = st.columns([0.12, 0.88])
+# --- CORPORATE HEADER WITH LARGE SHARP LOGO + GREEN & BLUE BANNER ---
+head_col1, head_col2 = st.columns([0.22, 0.78], vertical_alignment="center")
 with head_col1:
-    if logo_file:
-        st.image(logo_file, width=110)
+    if logo_bytes:
+        st.markdown('<div class="logo-box">', unsafe_allow_html=True)
+        st.image(logo_bytes, width=230)
+        st.markdown('</div>', unsafe_allow_html=True)
 with head_col2:
-    st.title("Navagro Global Product Launch & CapEx Portal")
-    st.caption("Global Product Management (GPM) Executive Decision System | Commercial Cash Flows, Country CapEx & AI Strategy")
+    st.markdown("""
+    <div class="navagro-banner">
+        <h1>Navagro Global Product Launch & CapEx Portal</h1>
+        <p>Global Product Management (GPM) Decision System | Commercial Cash Flows, Country CapEx & Gemini AI Strategy</p>
+    </div>
+    """, unsafe_allow_html=True)
 
 # ==============================================================================
 # DEFAULT COMMERCIAL & CREDIT DATA (28 COUNTRIES / TERRITORIES)
@@ -98,8 +143,8 @@ DEFAULT_COUNTRIES = [
 COLUMNS = [
     "Entry Wave", "Region", "Country / Territory", "Regulatory Authority",
     "Dossier Requirement", "Total Crop Area (Ha)", "Target Share",
-    "Top Competitor Share", "Real Market Growth", "CIF Export Price ($/L)",
-    "Reg & Trial CapEx ($)", "Payment Profile", "DSO (Days)", "DIO (Days)", "DPO (Days)"
+    "Top Competitor Share", "Real Market Growth", "CIF Export Price (\$/L)",
+    "Reg & Trial CapEx (\$)", "Payment Profile", "DSO (Days)", "DIO (Days)", "DPO (Days)"
 ]
 
 DEFAULT_CAPEX_MARKET = [
@@ -122,10 +167,10 @@ DEFAULT_CAPEX_MARKET = [
 ]
 
 CAPEX_MARKET_COLS = [
-    "Country", "Wave", "Distributor Margin (%)", "Current Market Price @ Dist. ($/L)",
+    "Country", "Wave", "Distributor Margin (%)", "Current Market Price @ Dist. (\$/L)",
     "Price Year", "Current Market Vol (000' Kg/Ltr)", "Navagro Entry Year",
-    "Projected Market Price @ Dist. ($/L)", "Projected Market Vol (000' Kg/Ltr)",
-    "Top Competitor Share (%)", "Navagro Price 1st Yr ($/L)",
+    "Projected Market Price @ Dist. (\$/L)", "Projected Market Vol (000' Kg/Ltr)",
+    "Top Competitor Share (%)", "Navagro Price 1st Yr (\$/L)",
     "Navagro Vol 1st Yr (000' Kg/Ltr)", "WACC (%)"
 ]
 
@@ -149,8 +194,8 @@ DEFAULT_CAPEX_COSTS = [
 ]
 
 CAPEX_COST_COLS = [
-    "Country", "Patent Search ($)", "GLP / Data Gen ($)", "Field Trials ($)",
-    "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs ($)"
+    "Country", "Patent Search (\$)", "GLP / Data Gen (\$)", "Field Trials (\$)",
+    "Data Compensation (\$)", "Govt Reg & Legalization (\$)", "Other / Agent Costs (\$)"
 ]
 
 def compute_payback(cash_flows):
@@ -164,22 +209,27 @@ def compute_payback(cash_flows):
             return float(year_idx)
     return None
 
-# --- CLEAN COLLAPSIBLE SIDEBAR ---
+# --- CLEAN COLLAPSIBLE SIDEBAR WITH LOGO ---
 with st.sidebar:
+    if logo_bytes:
+        st.markdown('<div class="logo-box" style="margin-bottom: 12px;">', unsafe_allow_html=True)
+        st.image(logo_bytes, width="stretch")
+        st.markdown('</div>', unsafe_allow_html=True)
+
     with st.expander("🔑 1. AI & Product Metadata", expanded=True):
         api_key = st.text_input("Gemini API Key (AQ... or AIza...)", type="password")
         product_name = st.text_input("Molecule / Product", "Florpyrauxifen-Benzyl 2.13% + Cyhalofop-Butyl 10.64% EC")
         gpm_lead = st.text_input("GPM Project Owner", "Navagro Global Product Management")
     
     with st.expander("💲 2. Pricing, Formulation & COGS", expanded=True):
-        cif_export_price = st.number_input("CIF Export Price / Selling Price ($/L)", value=32.0, step=0.5)
+        cif_export_price = st.number_input("CIF Export Price / Selling Price (\$/L)", value=32.0, step=0.5)
         override_country_price = st.checkbox("Apply Global CIF Export Price to All Countries", value=False)
-        cif_cogs = st.number_input("CIF COGS ($ / Liter)", value=19.0, step=0.5)
+        cif_cogs = st.number_input("CIF COGS (\$ / Liter)", value=19.0, step=0.5)
         dose_rate = st.number_input("Dose Rate (Liters / Ha)", value=1.1, step=0.1)
         ai1_gl = st.number_input("AI-1 Active Content (g/L)", value=25.0, step=1.0)
         ai2_gl = st.number_input("AI-2 Active Content (g/L)", value=125.0, step=5.0)
         sga_pct = st.slider("SG&A & Marketing (% Rev)", 0.0, 25.0, 8.0) / 100
-        glp_global_cost = st.number_input("Central OECD-GLP Package ($)", value=15000, step=1000)
+        glp_global_cost = st.number_input("Central OECD-GLP Package (\$)", value=15000, step=1000)
 
     with st.expander("🏦 3. Capital, Tax & Ramp-Up", expanded=False):
         wacc = st.slider("Global Default WACC (%)", 5.0, 25.0, 12.0) / 100
@@ -216,7 +266,7 @@ if "capex_cost_df" not in st.session_state:
 def run_financial_model(df_input):
     eff_cogs = cif_cogs * (1 + cogs_shock)
     calc_rows = []
-    port_cf0 = -(df_input["Reg & Trial CapEx ($)"].sum() + glp_global_cost)
+    port_cf0 = -(df_input["Reg & Trial CapEx (\$)"].sum() + glp_global_cost)
     port_cfs = [port_cf0, 0.0, 0.0, 0.0]
 
     for _, r in df_input.iterrows():
@@ -225,10 +275,10 @@ def run_financial_model(df_input):
         comp_share = float(r.get("Top Competitor Share", 0.15))
         real_growth = float(r.get("Real Market Growth", 0.04))
         
-        base_price = cif_export_price if override_country_price else float(r["CIF Export Price ($/L)"])
+        base_price = cif_export_price if override_country_price else float(r["CIF Export Price (\$/L)"])
         price = base_price * (1 + price_shock)
         
-        capex = float(r["Reg & Trial CapEx ($)"])
+        capex = float(r["Reg & Trial CapEx (\$)"])
         dso, dio, dpo = float(r["DSO (Days)"]), float(r["DIO (Days)"]), float(r["DPO (Days)"])
 
         rel_mkt_share_pct = (share / comp_share * 100) if comp_share > 0 else 0.0
@@ -299,27 +349,27 @@ def run_financial_model(df_input):
             "Country": r["Country / Territory"],
             "Payment Profile": r["Payment Profile"],
             "CCC (Days)": ccc,
-            "CIF Export Price ($/L)": round(price, 2),
+            "CIF Export Price (\$/L)": round(price, 2),
             "Target Share (%)": round(share * 100, 2),
             "Rel. Market Share (%)": round(rel_mkt_share_pct, 1),
             "Real Growth (%)": round(real_growth * 100, 1),
             "Steady Vol (L)": round(steady_vol, 0),
-            "Total Mkt Size ($)": round(total_mkt_size_usd, 0),
-            "Steady Rev ($)": round(steady_rev, 0),
+            "Total Mkt Size (\$)": round(total_mkt_size_usd, 0),
+            "Steady Rev (\$)": round(steady_rev, 0),
             "Net Margin (%)": round(net_margin_pct, 1),
-            "Reg CapEx ($)": capex,
+            "Reg CapEx (\$)": capex,
             "Break-Even Vol (L)": round(be_vol, 0) if not np.isnan(be_vol) else 0,
             "Break-Even Period (Yrs)": be_period_yrs if be_period_yrs is not None else "> 3.0",
             "Payback Period (Yrs)": c_payback if c_payback is not None else "> 3.0",
             "Payback_Num": c_payback if c_payback is not None else 999.0,
-            "Y1 Net CF ($)": round(yr_cfs[1], 0),
-            "Y2 Net CF ($)": round(yr_cfs[2], 0),
-            "Y3 Net CF ($)": round(yr_cfs[3], 0),
-            "Y3 End NWC ($)": round(yr_nwcs[2], 0),
-            "3-Yr Fin. Cost ($)": round(sum(yr_fin_costs), 0),
-            "3-Yr Cum. EBITDA ($)": round(sum(yr_ebitdas), 0),
-            "3-Yr Cum. Net CF ($)": round(sum(yr_cfs), 0),
-            "Country NPV ($)": round(c_npv, 0),
+            "Y1 Net CF (\$)": round(yr_cfs[1], 0),
+            "Y2 Net CF (\$)": round(yr_cfs[2], 0),
+            "Y3 Net CF (\$)": round(yr_cfs[3], 0),
+            "Y3 End NWC (\$)": round(yr_nwcs[2], 0),
+            "3-Yr Fin. Cost (\$)": round(sum(yr_fin_costs), 0),
+            "3-Yr Cum. EBITDA (\$)": round(sum(yr_ebitdas), 0),
+            "3-Yr Cum. Net CF (\$)": round(sum(yr_cfs), 0),
+            "Country NPV (\$)": round(c_npv, 0),
             "Country IRR (%)": round(c_irr * 100, 1) if (c_irr is not None and not np.isnan(c_irr)) else 0.0,
         })
 
@@ -332,19 +382,19 @@ port_irr = npf.irr(portfolio_cfs)
 port_payback = compute_payback(portfolio_cfs)
 
 total_capex = -portfolio_cfs[0]
-total_mkt_size = res_df["Total Mkt Size ($)"].sum()
-total_steady_rev = res_df["Steady Rev ($)"].sum()
+total_mkt_size = res_df["Total Mkt Size (\$)"].sum()
+total_steady_rev = res_df["Steady Rev (\$)"].sum()
 avg_export_price = (total_steady_rev / res_df["Steady Vol (L)"].sum()) if res_df["Steady Vol (L)"].sum() > 0 else 0
 eff_cogs_val = cif_cogs * (1 + cogs_shock)
 port_contrib_per_l = avg_export_price * (1 - sga_pct) - eff_cogs_val
 port_be_vol = (total_capex / port_contrib_per_l) if port_contrib_per_l > 0 else 0
 port_be_rev = port_be_vol * avg_export_price
 
-weighted_rel_share = (res_df["Rel. Market Share (%)"] * res_df["Steady Rev ($)"]).sum() / total_steady_rev if total_steady_rev > 0 else 0
-weighted_real_growth = (res_df["Real Growth (%)"] * res_df["Total Mkt Size ($)"]).sum() / total_mkt_size if total_mkt_size > 0 else 0
-total_3yr_ebitda = res_df["3-Yr Cum. EBITDA ($)"].sum()
-total_3yr_fin_cost = res_df["3-Yr Fin. Cost ($)"].sum()
-total_3yr_rev = res_df["Steady Rev ($)"].sum() * (y1_ramp + y2_ramp + y3_ramp)
+weighted_rel_share = (res_df["Rel. Market Share (%)"] * res_df["Steady Rev (\$)"]).sum() / total_steady_rev if total_steady_rev > 0 else 0
+weighted_real_growth = (res_df["Real Growth (%)"] * res_df["Total Mkt Size (\$)"]).sum() / total_mkt_size if total_mkt_size > 0 else 0
+total_3yr_ebitda = res_df["3-Yr Cum. EBITDA (\$)"].sum()
+total_3yr_fin_cost = res_df["3-Yr Fin. Cost (\$)"].sum()
+total_3yr_rev = res_df["Steady Rev (\$)"].sum() * (y1_ramp + y2_ramp + y3_ramp)
 port_net_margin = ((total_3yr_ebitda - total_3yr_fin_cost) / total_3yr_rev * 100) if total_3yr_rev > 0 else 0
 port_ebitda_margin = (total_3yr_ebitda / total_3yr_rev * 100) if total_3yr_rev > 0 else 0
 
@@ -363,21 +413,21 @@ tab_dash, tab_capex, tab_data, tab_sens, tab_glp, tab_ai = st.tabs([
 with tab_dash:
     is_go = port_npv > 0 and (port_payback or 99) <= 3.0
     if is_go:
-        st.markdown(f'<div class="verdict-go">✅ GPM EXECUTIVE VERDICT: GO FOR LAUNCH — {product_name} delivers ${port_npv:,.0f} NPV ({port_irr*100:.1f}% IRR) with a {port_payback}-year payback (within 3.0-yr corporate hurdle).</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="verdict-go">✅ GPM EXECUTIVE VERDICT: GO FOR LAUNCH — {product_name} delivers \${port_npv:,.0f} NPV ({port_irr*100:.1f}% IRR) with a {port_payback}-year payback (within 3.0-yr corporate hurdle).</div>', unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="verdict-review">⚠️ GPM EXECUTIVE VERDICT: CONDITIONAL / REVIEW — {product_name} requires wave phasing or credit optimization to meet the 3.0-year payback hurdle.</div>', unsafe_allow_html=True)
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Project NPV (@ WACC)", f"${port_npv:,.0f}", delta="Value Accretive" if port_npv > 0 else "Negative NPV")
+    m1.metric("Project NPV (@ WACC)", f"\${port_npv:,.0f}", delta="Value Accretive" if port_npv > 0 else "Negative NPV")
     m2.metric("Project IRR (%)", f"{port_irr*100:.1f}%" if not np.isnan(port_irr) else "N/A", delta=f"vs {wacc*100:.1f}% WACC")
     m3.metric("Payback Period", f"{port_payback} Yrs" if port_payback else "> 3.0 Yrs", delta="Target: <= 3.0 Yrs")
-    m4.metric("Global Break-Even Volume", f"{port_be_vol:,.0f} L", delta=f"${port_be_rev:,.0f} Rev")
+    m4.metric("Global Break-Even Volume", f"{port_be_vol:,.0f} L", delta=f"\${port_be_rev:,.0f} Rev")
 
     m5, m6, m7, m8 = st.columns(4)
     m5.metric("Relative Market Share %", f"{weighted_rel_share:.1f}%", help="Our Market Share / Largest Competitor Share")
     m6.metric("Real Market Growth %", f"{weighted_real_growth:.1f}%", help="Weighted annual served market volume growth")
     m7.metric("Net Margin % (After NWC Int.)", f"{port_net_margin:.1f}%", delta=f"EBITDA: {port_ebitda_margin:.1f}%")
-    m8.metric("Avg. CIF Export Price", f"${avg_export_price:.2f} / L", delta=f"Steady Rev: ${total_steady_rev:,.0f}")
+    m8.metric("Avg. CIF Export Price", f"\${avg_export_price:.2f} / L", delta=f"Steady Rev: \${total_steady_rev:,.0f}")
 
     st.divider()
     col_left, col_right = st.columns([1.0, 1.3])
@@ -386,14 +436,14 @@ with tab_dash:
         st.subheader("GPM CapEx & Commercial Summary Card")
         summary_card = pd.DataFrame([
             ["Product / Molecule", product_name],
-            ["Total Investment (GLP + Reg. CapEx)", f"${total_capex:,.0f}"],
-            ["Peak Working Capital (Y3 Ending NWC)", f"${res_df['Y3 End NWC ($)'].sum():,.0f}"],
-            ["Avg. CIF Export Selling Price ($/L)", f"${avg_export_price:.2f} / L"],
-            ["CIF COGS ($/L)", f"${eff_cogs_val:.2f} / L"],
+            ["Total Investment (GLP + Reg. CapEx)", f"\${total_capex:,.0f}"],
+            ["Peak Working Capital (Y3 Ending NWC)", f"\${res_df['Y3 End NWC (\$)'].sum():,.0f}"],
+            ["Avg. CIF Export Selling Price (\$/L)", f"\${avg_export_price:.2f} / L"],
+            ["CIF COGS (\$/L)", f"\${eff_cogs_val:.2f} / L"],
             ["Steady-State Annual Volume", f"{res_df['Steady Vol (L)'].sum():,.0f} L"],
-            ["Break-Even Volume & Revenue", f"{port_be_vol:,.0f} L (${port_be_rev:,.0f})"],
+            ["Break-Even Volume & Revenue", f"{port_be_vol:,.0f} L (\${port_be_rev:,.0f})"],
             ["Payback Period (from Year 0)", f"{port_payback} Years" if port_payback else "> 3.0 Years"],
-            ["Net Present Value (NPV)", f"${port_npv:,.0f}"],
+            ["Net Present Value (NPV)", f"\${port_npv:,.0f}"],
             ["Internal Rate of Return (IRR)", f"{port_irr*100:.1f}%" if not np.isnan(port_irr) else "N/A"],
             ["Relative Market Share %", f"{weighted_rel_share:.1f}%"],
             ["Real Market Growth %", f"{weighted_real_growth:.1f}%"],
@@ -408,19 +458,22 @@ with tab_dash:
         cum_cfs = np.cumsum(portfolio_cfs)
         fig_cf = go.Figure()
         fig_cf.add_trace(go.Bar(
-            x=periods, y=portfolio_cfs, name="Annual Net Free Cash Flow ($)",
-            marker_color=["#C62828" if v < 0 else "#2E7D32" for v in portfolio_cfs]
+            x=periods, y=portfolio_cfs, name="Annual Net Free Cash Flow (\$)",
+            marker_color=["#1565C0" if v < 0 else "#2E7D32" for v in portfolio_cfs]
         ))
         fig_cf.add_trace(go.Scatter(
-            x=periods, y=cum_cfs, name="Cumulative Cash Flow ($)",
-            mode="lines+markers", line=dict(color="#0F172A", width=3)
+            x=periods, y=cum_cfs, name="Cumulative Cash Flow (\$)",
+            mode="lines+markers", line=dict(color="#0D47A1", width=3)
         ))
-        fig_cf.update_layout(height=300, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.12))
+        fig_cf.update_layout(
+            height=300, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(255,255,255,0.8)",
+            margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.12)
+        )
         st.plotly_chart(fig_cf, width="stretch")
 
-        st.subheader("🏆 Top 5 Markets by NPV ($)")
-        top5_npv = res_df.sort_values(by="Country NPV ($)", ascending=False).head(5)[
-            ["Country", "Entry Wave", "Country NPV ($)", "Country IRR (%)", "Payback Period (Yrs)"]
+        st.subheader("🏆 Top 5 Markets by NPV (\$)")
+        top5_npv = res_df.sort_values(by="Country NPV (\$)", ascending=False).head(5)[
+            ["Country", "Entry Wave", "Country NPV (\$)", "Country IRR (%)", "Payback Period (Yrs)"]
         ]
         st.dataframe(top5_npv, width="stretch", hide_index=True)
 
@@ -435,8 +488,8 @@ with tab_dash:
 
     with rank_c2:
         st.subheader("💰 Top 5 Markets with Lowest Investment Cost")
-        top5_low_capex = res_df.sort_values(by=["Reg CapEx ($)", "Country NPV ($)"], ascending=[True, False]).head(5)[
-            ["Country", "Entry Wave", "Reg CapEx ($)", "Country NPV ($)", "Country IRR (%)", "Payback Period (Yrs)"]
+        top5_low_capex = res_df.sort_values(by=["Reg CapEx (\$)", "Country NPV (\$)"], ascending=[True, False]).head(5)[
+            ["Country", "Entry Wave", "Reg CapEx (\$)", "Country NPV (\$)", "Country IRR (%)", "Payback Period (Yrs)"]
         ]
         st.dataframe(top5_low_capex, width="stretch", hide_index=True)
 
@@ -460,9 +513,9 @@ with tab_capex:
     cost_calc = edited_capex_cost.copy()
     cost_cols_numeric = [
         "Patent Search ($)", "GLP / Data Gen ($)", "Field Trials ($)",
-        "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs ($)"
+        "Data Compensation ($)", "Govt Reg & Legalization ($)", "Other / Agent Costs (\$)"
     ]
-    cost_calc["Total Country CapEx ($)"] = cost_calc[cost_cols_numeric].sum(axis=1)
+    cost_calc["Total Country CapEx (\$)"] = cost_calc[cost_cols_numeric].sum(axis=1)
     capex_merged = pd.merge(edited_capex_mkt, cost_calc, on="Country", how="left").fillna(0)
     
     capex_out_rows = []
@@ -470,18 +523,18 @@ with tab_capex:
 
     for _, row in capex_merged.iterrows():
         dist_margin = float(row["Distributor Margin (%)"]) / 100.0
-        curr_dist_p = float(row["Current Market Price @ Dist. ($/L)"])
+        curr_dist_p = float(row["Current Market Price @ Dist. (\$/L)"])
         curr_vol_k = float(row["Current Market Vol (000' Kg/Ltr)"])
-        proj_dist_p = float(row["Projected Market Price @ Dist. ($/L)"])
+        proj_dist_p = float(row["Projected Market Price @ Dist. (\$/L)"])
         proj_vol_k = float(row["Projected Market Vol (000' Kg/Ltr)"])
         comp_share_pct = float(row["Top Competitor Share (%)"])
         
-        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr ($/L)"])
+        base_nav_p1 = cif_export_price if override_country_price else float(row["Navagro Price 1st Yr (\$/L)"])
         nav_p1 = base_nav_p1 * (1 + price_shock)
         
         nav_vol1_k = float(row["Navagro Vol 1st Yr (000' Kg/Ltr)"])
         c_wacc = float(row["WACC (%)"]) / 100.0
-        tot_capex_c = float(row["Total Country CapEx ($)"])
+        tot_capex_c = float(row["Total Country CapEx (\$)"])
 
         implied_grower_p = curr_dist_p / (1 - dist_margin) if dist_margin < 1 else curr_dist_p
         curr_mkt_val_k = curr_dist_p * curr_vol_k
@@ -509,17 +562,17 @@ with tab_capex:
             "Country": row["Country"],
             "Wave": row["Wave"],
             "Price Yr -> Entry Yr": f"{int(row['Price Year'])} -> {int(row['Navagro Entry Year'])}",
-            "Implied Grower Price ($/L)": round(implied_grower_p, 2),
+            "Implied Grower Price (\$/L)": round(implied_grower_p, 2),
             "Curr. Mkt Value (000' $)": round(curr_mkt_val_k, 1),
             "Proj. Mkt Value (000' $)": round(proj_mkt_val_k, 1),
-            "Navagro 1st Yr Price ($/L)": round(nav_p1, 2),
+            "Navagro 1st Yr Price (\$/L)": round(nav_p1, 2),
             "Navagro 1st Yr Rev (000' $)": round(nav_rev_1st_yr_k, 1),
             "Navagro 1st Yr Share (%)": round(nav_mkt_share_1st_yr, 2),
             "Navagro Rel. Market Share % (1st Yr)": round(nav_rel_share_1st_yr, 1),
             "Navagro 1st Yr GM (%)": round(nav_gm_1st_yr_pct, 1),
             "WACC (%)": round(c_wacc * 100, 1),
-            "Total Reg & Trial CapEx ($)": round(tot_capex_c, 0),
-            "Country NPV @ WACC ($)": round(c_npv_val, 0),
+            "Total Reg & Trial CapEx (\$)": round(tot_capex_c, 0),
+            "Country NPV @ WACC (\$)": round(c_npv_val, 0),
             "Country IRR (%)": round(c_irr_val * 100, 1) if (c_irr_val is not None and not np.isnan(c_irr_val)) else 0.0,
             "Payback (Yrs)": c_pb_val if c_pb_val else "> 3.0"
         })
@@ -531,8 +584,8 @@ with tab_capex:
     k_c1, k_c2, k_c3, k_c4 = st.columns(4)
     k_c1.metric("Projected Addressable Market (000' $)", f"${capex_summary_df['Proj. Mkt Value (000\' $)'].sum():,.0f}K")
     k_c2.metric("Navagro Year 1 Revenue (000' $)", f"${capex_summary_df['Navagro 1st Yr Rev (000\' $)'].sum():,.0f}K")
-    k_c3.metric("Total Country Reg & Trial CapEx", f"${capex_summary_df['Total Reg & Trial CapEx ($)'].sum():,.0f}")
-    k_c4.metric("Total CapEx Schedule NPV", f"${capex_summary_df['Country NPV @ WACC ($)'].sum():,.0f}")
+    k_c3.metric("Total Country Reg & Trial CapEx", f"${capex_summary_df['Total Reg & Trial CapEx (\$)'].sum():,.0f}")
+    k_c4.metric("Total CapEx Schedule NPV", f"${capex_summary_df['Country NPV @ WACC (\$)'].sum():,.0f}")
 
     st.dataframe(capex_summary_df, width="stretch", hide_index=True)
 
@@ -604,6 +657,7 @@ with tab_sens:
     fig_bubble = px.scatter(
         res_df, x="Reg CapEx ($)", y="Country NPV ($)", size="Steady Rev ($)",
         color="Entry Wave", hover_name="Country",
+        color_discrete_sequence=["#1B5E20", "#0D47A1", "#2E7D32", "#1976D2"],
         title="Country Portfolio Matrix: NPV ($) vs. Regulatory CapEx ($)"
     )
     st.plotly_chart(fig_bubble, width="stretch")
@@ -661,50 +715,4 @@ with tab_glp:
         ["Phase 4 (Mar 2028 – Sep 2028)", "Wave 1 Launch & Wave 2 Filing", "Commercial launch in Wave 1/1B; generate early cash flow to self-fund Wave 2", "Submit Wave 2 dossiers 18–24 months ahead of Q4 2029/Q1 2030 patent expiry"],
         ["Phase 5 (Q3 2029 – Q1 2030)", "Patent Cliff Day-1 Launch", "Shift Wave 1 supply to direct China toll-formulation via site-addition", "Obtain Andean approvals; pre-position inventory for Day-1 patent expiry launch"]
     ], columns=["Window", "Milestone", "Wave 1 / 1B Action", "Wave 2 (Andean) Action"])
-    st.table(glp_data)
-
-# ==============================================================================
-# TAB 6: GEMINI AI EXECUTIVE STRATEGIST
-# ==============================================================================
-with tab_ai:
-    st.subheader("AI-Powered Commercial, Credit & CapEx Approval Strategist")
-    if st.button("🚀 Generate GPM Executive Briefing & Risk Prediction"):
-        clean_key = api_key.strip().strip('"').strip("'")
-        if not clean_key:
-            st.warning("Please paste your Gemini API Key (starts with AQ. or AIza) in the left sidebar first.")
-        else:
-            with st.spinner("Analyzing IRR, Payback, Country CapEx, Relative Market Share & Working Capital Traps..."):
-                try:
-                    client = genai.Client(api_key=clean_key)
-                    prompt = f"""
-                    Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro.
-                    Analyze this product launch ({product_name}):
-                    - Executive Metrics: NPV ${port_npv:,.0f}, IRR {port_irr*100:.1f}%, Payback {port_payback} Yrs, Break-Even Vol {port_be_vol:,.0f} L, Avg CIF Export Price ${avg_export_price:.2f}/L, Relative Market Share {weighted_rel_share:.1f}%, Real Market Growth {weighted_real_growth:.1f}%, Net Margin {port_net_margin:.1f}%.
-                    - Wave Summary: {wave_summary.to_dict(orient='records')}
-                    - Fastest Payback Markets: {top5_pb.to_dict(orient='records')}
-                    - Lowest Investment Cost Markets: {top5_low_capex.to_dict(orient='records')}
-                    - Detailed Country CapEx & 1st Year Entry Analysis: {capex_summary_df.to_dict(orient='records')}
-
-                    Provide a sharp executive memo covering:
-                    1. **Quick-Win Markets (Shortest Payback & Lowest CapEx):** Highlight how fast-payback and low-CapEx bridged markets can be launched first to generate early cash flow.
-                    2. **GPM Portfolio & CIF Export Pricing Assessment:** Evaluate our CIF Export Price vs. Distributor Margin assumptions and Navagro 1st-Year Relative Market Share across countries.
-                    3. **Country CapEx, Payback & Credit Traps:** Flag countries where Payback exceeds 3.0 years or where heavy field trial CapEx + 120–180 day DSO erodes IRR, and recommend specific credit/bridging fixes.
-                    4. **Final Go / No-Go & Approval Recommendation:** Clear sign-off guidance for Sales & Marketing, CFO, R&D, and GPM.
-                    """
-                    response = None
-                    last_err = None
-                    for model_name in ["gemini-3.8-flash", "gemini-3.8-pro"]:
-                        try:
-                            response = client.models.generate_content(
-                                model=model_name,
-                                contents=prompt
-                            )
-                            break
-                        except Exception as m_err:
-                            last_err = m_err
-                    if response:
-                        st.markdown(response.text)
-                    else:
-                        st.error(f"Gemini API Error: {last_err}")
-                except Exception as e:
-                    st.error(f"Connection Error: {e}")
+    st.table(glp_data
