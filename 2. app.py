@@ -626,7 +626,7 @@ with tab_data:
 with tab_sens:
     st.subheader("1. Launch Wave Rollup (NPV, IRR, NWC & Net Cash Flow)")
     wave_rows = []
-    for wave_name, grp in res_df.groupby("Entry Wave"):
+        for wave_name, grp in res_df.groupby("Entry Wave"):
         w_cf0 = -grp["Reg CapEx ($)"].sum()
         w_cfs = [w_cf0, grp["Y1 Net CF ($)"].sum(), grp["Y2 Net CF ($)"].sum(), grp["Y3 Net CF ($)"].sum()]
         w_irr = npf.irr(w_cfs)
@@ -643,6 +643,7 @@ with tab_sens:
             "Wave IRR (%)": round(w_irr * 100, 1) if (w_irr is not None and not np.isnan(w_irr)) else 0.0,
             "Wave Payback (Yrs)": w_pb if w_pb else "> 3.0"
         })
+
     wave_summary = pd.DataFrame(wave_rows)
     st.dataframe(wave_summary, width="stretch", hide_index=True)
 
