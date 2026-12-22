@@ -731,24 +731,32 @@ with tab_data:
 with tab_sens:
     st.subheader("1. Launch Wave Rollup (Selected Markets Only)")
     wave_rows = []
-    capex_col = [c for c in res_df.columns if "CapEx" in c][0]
+        capex_col = [c for c in res_df.columns if "CapEx" in c][0]
+    y1_col = [c for c in res_df.columns if "Y1 Net CF" in c][0]
+    y2_col = [c for c in res_df.columns if "Y2 Net CF" in c][0]
+    y3_col = [c for c in res_df.columns if "Y3 Net CF" in c][0]
+    nwc_col = [c for c in res_df.columns if "Y3 End NWC" in c][0]
+    rev_col = [c for c in res_df.columns if "Steady Rev" in c][0]
+    npv_col = [c for c in res_df.columns if "Country NPV" in c][0]
+
     for wave_name, grp in res_df.groupby("Entry Wave"):
         w_cf0 = -grp[capex_col].sum()
-        w_cfs = [w_cf0, grp["Y1 Net CF ($)"].sum(), grp["Y2 Net CF ($)"].sum(), grp["Y3 Net CF ($)"].sum()]
+        w_cfs = [w_cf0, grp[y1_col].sum(), grp[y2_col].sum(), grp[y3_col].sum()]
         w_irr = npf.irr(w_cfs)
         w_pb = compute_payback(w_cfs)
         wave_rows.append({
             "Entry Wave": wave_name,
             "Markets": len(grp),
             "Steady Vol (L)": grp["Steady Vol (L)"].sum(),
-            "Steady Rev ($)": grp["Steady Rev ($)"].sum(),
+            "Steady Rev ($)": grp[rev_col].sum(),
             "Reg CapEx ($)": grp[capex_col].sum(),
-            "Y3 End NWC ($)": grp["Y3 End NWC ($)"].sum(),
+            "Y3 End NWC ($)": grp[nwc_col].sum(),
             "3-Yr Cum. Net CF ($)": sum(w_cfs),
             "Wave NPV ($)": round(npf.npv(wacc, w_cfs), 0),
             "Wave IRR (%)": round(w_irr * 100, 1) if (w_irr is not None and not np.isnan(w_irr)) else 0.0,
             "Wave Payback (Yrs)": w_pb if w_pb else "> 3.0"
         })
+
     wave_summary = pd.DataFrame(wave_rows)
     st.dataframe(wave_summary, width="stretch", hide_index=True)
     fig_bubble = px.scatter(
