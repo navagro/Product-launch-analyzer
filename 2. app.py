@@ -722,7 +722,25 @@ with tab_ai:
             with st.spinner("Analyzing IRR, Payback, Country CapEx, Relative Market Share & Working Capital Traps..."):
                 try:
                     client = genai.Client(api_key=clean_key)
-                    prompt_lines = [
-                        f"Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro.",
-                        f"Analyze this product launch ({product_name}):",
-                        f"- Executive Metrics: NPV ${port_npv:,.0f}, IRR {port_irr*100:.1f}%, Payback {port_payback} Yrs, Break-Even Vol {port_be_vol:,.0f} L, Avg CIF Export Price ${avg_export_price:.2f}/L, Relative Market Share {weighted_rel_share:.1f}%, Real Market Growth {weighted_real_growth:.1f}%, Net Margin {port_net_margin:.1f}%.",
+                    p1 = f"Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro. Analyze {product_name}. "
+                    p2 = f"NPV: ${port_npv:,.0f}, IRR: {port_irr*100:.1f}%, Payback: {port_payback} Yrs, Break-Even Vol: {port_be_vol:,.0f} L. "
+                    p3 = f"Waves: {wave_summary.to_dict(orient='records')}. CapEx Summary: {capex_summary_df.to_dict(orient='records')}. "
+                    p4 = "Provide an executive memo covering: 1) Quick-Win Markets (Shortest Payback & Lowest CapEx), 2) Pricing & Relative Market Share, 3) Credit & DSO Traps, 4) Final Go/No-Go Recommendation."
+                    prompt = p1 + p2 + p3 + p4
+                    response = None
+                    last_err = None
+                    for model_name in ["gemini-3.8-flash", "gemini-3.8-pro"]:
+                        try:
+                            response = client.models.generate_content(
+                                model=model_name,
+                                contents=prompt
+                            )
+                            break
+                        except Exception as m_err:
+                            last_err = m_err
+                    if response:
+                        st.markdown(response.text)
+                    else:
+                        st.error(f"Gemini API Error: {last_err}")
+                except Exception as e:
+                    st.error(f"Connection Error: {e}")
