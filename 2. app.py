@@ -245,11 +245,8 @@ with st.sidebar:
     with st.expander("📂 5. Upload Custom Excel", expanded=False):
         uploaded_file = st.file_uploader("Upload Country Table (.xlsx)", type=["xlsx"])
 
-head_col1, head_col2 = st.columns([0.24, 0.76], vertical_alignment="center")
+head_col1, head_col2 = st.columns([0.76, 0.24], vertical_alignment="center")
 with head_col1:
-    if logo_bytes:
-        st.image(logo_bytes, width="stretch")
-with head_col2:
     st.markdown(f"""
     <div class="navagro-banner">
         <h1>Navagro Global Product Launch & CapEx Portal</h1>
@@ -257,6 +254,9 @@ with head_col2:
         <p>Global Product Management (GPM) Decision System | Commercial Cash Flows, Country CapEx & Gemini AI Strategy</p>
     </div>
     """, unsafe_allow_html=True)
+with head_col2:
+    if logo_bytes:
+        st.image(logo_bytes, width="stretch")
 
 if uploaded_file is not None:
     try:
