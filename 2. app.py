@@ -802,3 +802,53 @@ with tab_sens:
         sens_matrix.append(row_dict)
     st.table(pd.DataFrame(sens_matrix))
 
+# ==============================================================================
+# TAB 7: GEMINI AI RISK & STRATEGY
+# ==============================================================================
+with tab_ai:
+    st.subheader("AI-Powered Commercial, Credit & CapEx Approval Strategist")
+    st.caption(f"Ready to analyze **{product_name}** across **{len(active_country_df)} selected countries** (NPV: **${port_npv:,.0f}** | IRR: **{port_irr*100:.1f}%**).")
+
+    if st.button("🚀 Generate GPM Executive Briefing & Risk Prediction", type="primary"):
+        clean_key = api_key.strip().strip('"').strip("'")
+        if not clean_key:
+            st.warning("Please add GEMINI_API_KEY in Streamlit Secrets or paste it into the left sidebar.")
+        else:
+            with st.spinner("Analyzing IRR, Payback, Country CapEx, Relative Market Share & Working Capital Traps..."):
+                try:
+                    client = genai.Client(api_key=clean_key)
+                    p1 = f"Act as a Global Agrochemical Commercial Finance & GPM Director at Navagro. Analyze {product_name} across {len(active_country_df)} selected countries. "
+                    p2 = f"NPV: ${port_npv:,.0f}, IRR: {port_irr*100:.1f}%, Payback: {port_payback} Yrs, Break-Even Vol: {port_be_vol:,.0f} L. "
+                    p3 = f"Waves: {wave_summary.to_dict(orient='records')}. CapEx Summary: {capex_summary_df.to_dict(orient='records')}. "
+                    p4 = "Provide an executive memo covering: 1) Quick-Win Markets (Shortest Payback & Lowest CapEx), 2) Pricing & Relative Market Share, 3) Credit & DSO Traps, 4) Final Go/No-Go Recommendation."
+                    prompt = p1 + p2 + p3 + p4
+                    output_text = None
+                    last_err = None
+                    for model_name in ["gemini-3.5-flash-lite", "gemini-3.8-flash"]:
+                        try:
+                            interaction = client.interactions.create(
+                                model=model_name,
+                                input=prompt
+                            )
+                            output_text = interaction.output_text
+                            break
+                        except Exception as m_err:
+                            last_err = m_err
+                    if output_text:
+                        st.session_state["ai_briefing"] = output_text
+                    else:
+                        st.error(f"Gemini API Error: {last_err}")
+                except Exception as e:
+                    st.error(f"Connection Error: {e}")
+
+    if "ai_briefing" in st.session_state and st.session_state["ai_briefing"]:
+        st.divider()
+        st.markdown(st.session_state["ai_briefing"])
+        st.download_button(
+            label="📥 Download AI Executive Briefing (.md)",
+            data=st.session_state["ai_briefing"],
+            file_name="Navagro_GPM_AI_Executive_Briefing.md",
+            mime="text/markdown"
+        )
+
+
